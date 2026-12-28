@@ -11,12 +11,13 @@
 [![CI](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml)
 [![Pages](https://github.com/S-mazo/VoltPulse/actions/workflows/pages.yml/badge.svg)](https://voltpulse.s-mazo.tech)
 [![Release](https://img.shields.io/github/v/release/S-mazo/VoltPulse?style=flat-square&label=Release&color=2563EB)](https://github.com/S-mazo/VoltPulse/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/S-mazo/VoltPulse/total?style=flat-square&label=Downloads&color=10B981)](https://github.com/S-mazo/VoltPulse/releases)
 ![Rust Core](https://img.shields.io/badge/Rust_Core-0_unsafe_blocks-000000?style=flat-square&logo=rust&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21_+_Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-8.0_to_16_(16KB_aligned)-3DDC84?style=flat-square&logo=android&logoColor=white)
-![APK Size](https://img.shields.io/badge/APK_Release-~1.3_MB-10B981?style=flat-square)
+![APK Size](https://img.shields.io/badge/APK_Release-~1.4_MB-10B981?style=flat-square)
 ![Offline](https://img.shields.io/badge/Privacy-100%25_Offline-0EA5E9?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)
+[![License](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-F59E0B?style=flat-square)](LICENSE)
 
 </div>
 
@@ -214,6 +215,8 @@ VoltPulse/
 
 ## 📄 License
 
-Distributed under the **MIT** License — see [LICENSE](LICENSE).
+Source-available under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** (see [NOTICE](NOTICE)): free for personal, educational, and noncommercial use.
+
+For commercial use, resale, corporate integration, or redistribution in commercial products, please obtain a separate commercial license — see **[COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)** or reach out via **[s-mazo.tech/#contact](https://s-mazo.tech/#contact)**.
 
 Built by **[@S-mazo](https://github.com/S-mazo)**.

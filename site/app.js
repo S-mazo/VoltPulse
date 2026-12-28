@@ -3,14 +3,14 @@
   'use strict';
 
   const REPO = 'S-mazo/VoltPulse';
-  const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
+  const RELEASES_API = `https://api.github.com/repos/${REPO}/releases?per_page=20`;
   const FALLBACK_RELEASE = {
-    tag: 'v1.0.0',
-    apkUrl: `https://github.com/${REPO}/releases/latest`,
-    shaUrl: `https://github.com/${REPO}/releases/latest`,
-    filename: 'VoltPulse v1.0.0 APK (arm64-v8a)',
-    size: '1.33 MB',
-    sha256: '8b02427951ca5efddb1f6d961391bde912f110d8f33832c0196998a1c65d43a7'
+    tag: 'v1.1.0',
+    apkUrl: `https://github.com/${REPO}/releases/download/v1.1.0/VoltPulse-v1.1.0-arm64-v8a.apk`,
+    shaUrl: `https://github.com/${REPO}/releases/download/v1.1.0/SHA256SUMS.txt`,
+    filename: 'VoltPulse-v1.1.0-arm64-v8a.apk',
+    size: '1.38 MB',
+    sha256: '858ca6a25e3a7507eff7567dca0ac02246e26cb293ff6b71ab7ddbbd0a9daf26'
   };
 
   const THEMES = [
@@ -328,12 +328,14 @@
       copied: 'Copied!',
       footer_releases: 'Releases',
       footer_ci: 'CI Status',
-      footer_license: 'MIT License',
+      footer_license: 'Noncommercial License',
+      footer_commercial: 'Commercial License',
+      dl_downloads_unit: 'downloads',
       toast_theme: 'Theme applied:',
       toast_copied: 'Copied to clipboard',
       toast_copy_fail: 'Select and copy manually',
       dl_synced: 'Synced live from GitHub Releases',
-      dl_fallback: 'Showing verified v1.0.0 release metadata',
+      dl_fallback: 'Showing verified v1.1.0 release metadata',
       dl_see_sums: 'Verify via SHA256SUMS.txt'
     },
     es: {
@@ -440,12 +442,14 @@
       copied: '¡Copiado!',
       footer_releases: 'Releases',
       footer_ci: 'Estado CI',
-      footer_license: 'Licencia MIT',
+      footer_license: 'Licencia No Comercial',
+      footer_commercial: 'Licencia Comercial',
+      dl_downloads_unit: 'descargas',
       toast_theme: 'Tema aplicado:',
       toast_copied: 'Copiado al portapapeles',
       toast_copy_fail: 'Selecciona y copia manualmente',
       dl_synced: 'Sincronizado en vivo con GitHub Releases',
-      dl_fallback: 'Mostrando metadatos verificados v1.0.0',
+      dl_fallback: 'Mostrando metadatos verificados v1.1.0',
       dl_see_sums: 'Verificar en SHA256SUMS.txt'
     }
   };
@@ -468,6 +472,7 @@
   let currentMetricKey = 'watts';
   let activeShotIndex = 0;
   let lastFocusedEl = null;
+  let totalApkDownloads = null;
   let toastTimer = null;
 
   // Animated gauge state
@@ -709,12 +714,20 @@
       renderLightboxSlide(activeShotIndex);
     }
 
-    // Update release status caption if already fetched
+    // Update release status caption and downloads pill if already fetched
     const statusEl = document.getElementById('dl-release-status');
     if (statusEl && statusEl.dataset.state) {
       const tagSuffix = statusEl.dataset.state === 'dl_synced' && statusEl.dataset.tag ? ` (${statusEl.dataset.tag})` : '';
       statusEl.textContent = `${t(statusEl.dataset.state)}${tagSuffix}`;
     }
+    renderDownloadsPill();
+  }
+
+  function renderDownloadsPill() {
+    const pill = document.getElementById('dl-downloads-pill');
+    if (!pill || totalApkDownloads === null) return;
+    pill.textContent = `${totalApkDownloads.toLocaleString('en-US')} ${t('dl_downloads_unit')}`;
+    pill.hidden = false;
   }
 
   /* ----------------------- Hero Gauge & Live Sparkline ---------------------- */
@@ -1098,13 +1111,28 @@
     const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
 
     try {
-      const res = await fetch(LATEST_API, {
+      const res = await fetch(RELEASES_API, {
+        cache: 'no-store',
         headers: { Accept: 'application/vnd.github+json' },
         signal: controller ? controller.signal : undefined
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (!data || !data.tag_name) throw new Error('Invalid release payload');
+      const list = await res.json();
+      if (!Array.isArray(list)) throw new Error('Invalid releases payload');
+
+      const published = list.filter(r => r && !r.draft && !r.prerelease);
+      const data = published[0];
+      if (!data || !data.tag_name) throw new Error('No published releases');
+
+      // Sum APK download counts across all published releases (100% offline telemetry!)
+      totalApkDownloads = published.reduce((sum, rel) => {
+        const relAssets = Array.isArray(rel.assets) ? rel.assets : [];
+        return sum + relAssets.reduce((aSum, a) => {
+          const isApk = typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk');
+          return aSum + (isApk && Number.isFinite(a.download_count) ? a.download_count : 0);
+        }, 0);
+      }, 0);
+      renderDownloadsPill();
 
       const tag = data.tag_name;
       const assets = Array.isArray(data.assets) ? data.assets : [];

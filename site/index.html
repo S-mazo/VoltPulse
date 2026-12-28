@@ -116,14 +116,14 @@
           </p>
 
           <div class="hero-ctas">
-            <a href="https://github.com/S-mazo/VoltPulse/releases/latest" class="btn btn-primary js-apk-link" id="hero-download-btn">
+            <a href="https://github.com/S-mazo/VoltPulse/releases/download/v1.1.0/VoltPulse-v1.1.0-arm64-v8a.apk" class="btn btn-primary js-apk-link" id="hero-download-btn">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 3v12"></path>
                 <path d="m7 10 5 5 5-5"></path>
                 <path d="M5 21h14"></path>
               </svg>
               <span data-i18n="cta_download">Download APK</span>
-              <span class="btn-meta tabular js-version-tag">v1.0.0</span>
+              <span class="btn-meta tabular js-version-tag">v1.1.0</span>
             </a>
 
             <a href="https://github.com/S-mazo/VoltPulse" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
@@ -135,7 +135,7 @@
           </div>
 
           <ul class="hero-specs" aria-label="Key technical specifications">
-            <li><span class="tabular js-size-inline">1.33 MB</span> APK</li>
+            <li><span class="tabular js-size-inline">1.38 MB</span> APK</li>
             <li aria-hidden="true" class="spec-sep">·</li>
             <li data-i18n="spec_android">Android 8–16</li>
             <li aria-hidden="true" class="spec-sep">·</li>
@@ -552,8 +552,9 @@
           <div class="download-left">
             <div class="download-badges">
               <span class="bento-tag bento-tag--accent" data-i18n="dl_badge">Latest Release</span>
-              <span class="bento-pill tabular js-version-tag" id="dl-version-tag">v1.0.0</span>
+              <span class="bento-pill tabular js-version-tag" id="dl-version-tag">v1.1.0</span>
               <span class="bento-pill tabular">arm64-v8a</span>
+              <span class="bento-pill tabular" id="dl-downloads-pill" hidden></span>
             </div>
 
             <h2 class="download-title" data-i18n="dl_title">Install VoltPulse &amp; verify every byte.</h2>
@@ -562,11 +563,11 @@
             <dl class="dl-meta">
               <div>
                 <dt data-i18n="dl_meta_file">Artifact</dt>
-                <dd class="mono tabular" id="dl-filename">VoltPulse v1.0.0 APK (arm64-v8a)</dd>
+                <dd class="mono tabular" id="dl-filename">VoltPulse-v1.1.0-arm64-v8a.apk</dd>
               </div>
               <div>
                 <dt data-i18n="dl_meta_size">File Size</dt>
-                <dd class="tabular" id="dl-size">1.33 MB</dd>
+                <dd class="tabular" id="dl-size">1.38 MB</dd>
               </div>
               <div>
                 <dt data-i18n="dl_meta_req">Compatibility</dt>
@@ -575,7 +576,7 @@
             </dl>
 
             <div class="download-actions">
-              <a href="https://github.com/S-mazo/VoltPulse/releases/latest" class="btn btn-primary js-apk-link" id="dl-primary-btn">
+              <a href="https://github.com/S-mazo/VoltPulse/releases/download/v1.1.0/VoltPulse-v1.1.0-arm64-v8a.apk" class="btn btn-primary js-apk-link" id="dl-primary-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 3v12"></path>
                   <path d="m7 10 5 5 5-5"></path>
@@ -584,7 +585,7 @@
                 <span data-i18n="dl_btn_apk">Download APK</span>
               </a>
 
-              <a href="https://github.com/S-mazo/VoltPulse/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="dl-sha-link">
+              <a href="https://github.com/S-mazo/VoltPulse/releases/download/v1.1.0/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="dl-sha-link">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                   <path d="m9 12 2 2 4-4"/>
@@ -610,7 +611,7 @@
                   <span data-i18n="copy">Copy</span>
                 </button>
               </div>
-              <code class="verify-code verify-code--wrap" id="sha256-digest">8b02427951ca5efddb1f6d961391bde912f110d8f33832c0196998a1c65d43a7</code>
+              <code class="verify-code verify-code--wrap" id="sha256-digest">858ca6a25e3a7507eff7567dca0ac02246e26cb293ff6b71ab7ddbbd0a9daf26</code>
             </div>
 
             <div class="verify-block">
@@ -667,7 +668,8 @@
         <a href="https://github.com/S-mazo/VoltPulse" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/S-mazo/VoltPulse/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer_releases">Releases</a>
         <a href="https://github.com/S-mazo/VoltPulse/actions" target="_blank" rel="noopener noreferrer" data-i18n="footer_ci">CI Status</a>
-        <a href="https://github.com/S-mazo/VoltPulse/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_license">MIT License</a>
+        <a href="https://github.com/S-mazo/VoltPulse/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_license">Noncommercial License</a>
+        <a href="https://s-mazo.tech/#contact" target="_blank" rel="noopener noreferrer" data-i18n="footer_commercial">Commercial License</a>
         <a href="https://s-mazo.tech" target="_blank" rel="noopener noreferrer">s-mazo.tech</a>
       </nav>
     </div>
