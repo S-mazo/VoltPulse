@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle emerald pulse wave glow -->
+    <path
+        android:pathData="M24,56 L36,56 L41,47 L46,61"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#10B981"
+        android:strokeAlpha="0.30"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M62,48 L67,61 L72,56 L84,56"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#10B981"
+        android:strokeAlpha="0.30"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Crisp pulse lines -->
+    <path
+        android:pathData="M24,56 L36,56 L41,47 L45,58"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#10B981"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M63,50 L67,61 L72,56 L84,56"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#10B981"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Center bolt glow -->
+    <path
+        android:pathData="M59,29 L42,56 L53,56 L49,79 L66,52 L55,52 Z"
+        android:fillColor="#10B981"
+        android:fillAlpha="0.22"
+        android:strokeColor="#10B981"
+        android:strokeAlpha="0.35"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round" />
+
+    <!-- Primary emerald bolt -->
+    <path
+        android:pathData="M58.5,31 L43.5,55.5 L53.5,55.5 L49.5,77 L64.5,52.5 L54.5,52.5 Z"
+        android:fillColor="#10B981"
+        android:strokeColor="#6EE7B7"
+        android:strokeWidth="0.9"
+        android:strokeLineJoin="round" />
+</vector>

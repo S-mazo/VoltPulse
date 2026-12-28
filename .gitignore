@@ -1,0 +1,23 @@
+# Local SDK & signing secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# Local Rust toolchain config (use scripts/build-rust.ps1)
+rust-core/.cargo/config.toml
+
+# Build outputs & generated native binaries
+rust-core/target/
+app/build/
+build/
+.gradle/
+app/src/main/jniLibs/
+*.apk
+*.aab
+
+# IDE & OS metadata
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

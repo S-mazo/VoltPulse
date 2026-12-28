@@ -1,0 +1,5 @@
+# Copy to config.toml only if you prefer manual Cargo configuration instead of scripts/build-rust.ps1
+[target.aarch64-linux-android]
+linker = "<ANDROID_NDK_HOME>/toolchains/llvm/prebuilt/windows-x86_64/bin/aarch64-linux-android26-clang.cmd"
+ar = "<ANDROID_NDK_HOME>/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-ar.exe"
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
