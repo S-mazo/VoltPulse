@@ -162,7 +162,7 @@ jobs:
         run: rm -f voltpulse-release.jks keystore.properties
 
       - name: Attest SLSA build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release-assets/${{ steps.verify_apk.outputs.asset_name }}
 
