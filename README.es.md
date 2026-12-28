@@ -2,11 +2,13 @@
 
 [English](README.md) · **Español**
 
-# ⚡ VoltPulse
+<img src="docs/icon.svg" alt="VoltPulse" width="76" height="76" />
+
+# VoltPulse
 
 **Monitor Android ultraligero de carga, térmica, CPU y RAM impulsado por un motor nativo en Rust y UI en Jetpack Compose.**
 
-**[🌐 Sitio web: voltpulse.s-mazo.tech](https://voltpulse.s-mazo.tech)** · **[⬇️ Última Release](https://github.com/S-mazo/VoltPulse/releases/latest)**
+**[Sitio web: voltpulse.s-mazo.tech](https://voltpulse.s-mazo.tech)** · **[Última Release](https://github.com/S-mazo/VoltPulse/releases/latest)**
 
 [![CI](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml)
 [![Pages](https://github.com/S-mazo/VoltPulse/actions/workflows/pages.yml/badge.svg)](https://voltpulse.s-mazo.tech)
@@ -23,7 +25,7 @@
 
 ---
 
-## ⬇️ Descargar
+## Descargar
 
 Obtén la última versión firmada directamente desde **[GitHub Releases](https://github.com/S-mazo/VoltPulse/releases/latest)**:
 
@@ -34,7 +36,7 @@ Obtén la última versión firmada directamente desde **[GitHub Releases](https:
 
 ---
 
-## 📸 Capturas reales
+## Capturas reales
 
 <table>
   <tr>
@@ -61,7 +63,7 @@ Obtén la última versión firmada directamente desde **[GitHub Releases](https:
 
 ---
 
-## ✨ Qué hace
+## Funcionalidades
 
 - **Energía y Carga en tiempo real**
   - Potencia (**W**), amperaje (**mA / A**) y voltaje (**V**) con suavizado EMA y tipografía tabular (`tnum`) para evitar saltos visuales.
@@ -81,7 +83,7 @@ Obtén la última versión firmada directamente desde **[GitHub Releases](https:
 
 ---
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 ```mermaid
 flowchart LR
@@ -111,7 +113,7 @@ flowchart LR
 
 ---
 
-## 🔧 Decisiones de ingeniería y retos reales resueltos
+## Decisiones de ingeniería y retos reales resueltos
 
 | Reto real encontrado | Solución implementada |
 |---|---|
@@ -119,11 +121,11 @@ flowchart LR
 | **Inconsistencias OEM en `BatteryManager`** (ej. Xiaomi reporta `Charge counter` en mAh en lugar de µAh y varía el signo de corriente) | Detección y latching automático de escala (**µA ↔ mA**, **µAh ↔ mAh**) y calibración automática de polaridad (`AUTO / INVERT / NORMAL`). |
 | **Alineación de páginas de 16 KB (Android 15/16)** | Enlace NDK con `-Wl,-z,max-page-size=16384`; los 4 segmentos `PT_LOAD` quedan verificados en `Alignment: 16384`. |
 | **Seguridad en la frontera JNI** | **`#![deny(unsafe_code)]`** en la raíz del crate y **`#[forbid(unsafe_code)]`** en los 4 módulos de lógica pura (`engine`, `linux_telemetry`, `power`, `ring_buffer`). Registro de handles por ID (`OnceLock<Mutex<HashMap<i64, Arc<Mutex<VoltEngine>>>>>`) con `catch_unwind` y acotado de capacidad (`1..=3600`): **0 bloques `unsafe` y 0 punteros crudos**. |
-| **APK liviano sin bloat** | Sin `material-icons-extended` (25 `ImageVector` propios), sin Room, Retrofit ni librerías de gráficas (todo en `Canvas` puro), R8 + `shrinkResources`, LTO + `opt-level = "z"` + `strip` en Rust → **~1.3 MB release**. |
+| **APK liviano sin bloat** | Sin `material-icons-extended` (25 `ImageVector` propios), sin Room, Retrofit ni librerías de gráficas (todo en `Canvas` puro), R8 + `shrinkResources`, LTO + `opt-level = "z"` + `strip` en Rust → **~1.38 MB release**. |
 
 ---
 
-## 🔒 Seguridad y privacidad por diseño
+## Seguridad y privacidad por diseño
 
 - **Sin permiso `INTERNET`:** la app es 100% offline y no puede abrir conexiones ni enviar telemetría externa.
 - **Sin ubicación, cámara, almacenamiento externo ni root.**
@@ -134,7 +136,7 @@ flowchart LR
 
 ---
 
-## ⚙️ CI/CD y verificación automatizada
+## CI/CD y verificación automatizada
 
 El repositorio incluye pipelines completos en **GitHub Actions** y mantenimiento automático con **Dependabot**:
 
@@ -142,12 +144,12 @@ El repositorio incluye pipelines completos en **GitHub Actions** y mantenimiento
   - **Job `rust-core`:** `cargo fmt --check`, `cargo clippy --all-targets -D warnings`, `cargo test --locked`, auditoría de **0 bloques `unsafe` / `unsafe fn`**, compilación ARM64 con `scripts/build-rust.sh`, verificación de alineación ELF **16 KB** en todos los `PT_LOAD`, validación de los **8/8 símbolos JNI** exportados y presupuesto de tamaño (`< 512 KB`).
   - **Job `android-app`:** tests unitarios JVM, `lintVitalRelease`, build release con R8, verificación de `.so` empaquetado sin comprimir (`Stored`), presupuesto de tamaño (`< 3 MB`), **gate de privacidad offline** (`aapt2 dump permissions` prohibiendo `INTERNET` y ubicación) y resumen en `$GITHUB_STEP_SUMMARY`.
 - **Release automatizada ([`release.yml`](.github/workflows/release.yml))** — al publicar un tag `v*.*.*` o ejecutar `workflow_dispatch`:
-  - Repite todos los gates de calidad y seguridad, firma con los **GitHub Secrets** cifrados (borrando el keystore temporal en `if: always()`), valida la firma con `apksigner`, genera `SHA256SUMS.txt`, adjunta **SLSA Build Provenance Attestation** (`actions/attest-build-provenance@v2`) y publica la GitHub Release.
+  - Repite todos los gates de calidad y seguridad, firma con los **GitHub Secrets** cifrados (borrando el keystore temporal en `if: always()`), valida la firma con `apksigner`, genera `SHA256SUMS.txt`, adjunta **SLSA Build Provenance Attestation** (`actions/attest-build-provenance@v4`) y publica la GitHub Release.
 - **Dependabot ([`dependabot.yml`](.github/dependabot.yml))** — revisiones semanales para `cargo`, `gradle` y `github-actions`.
 
 ---
 
-## 🛠️ Compilación reproducible
+## Compilación reproducible
 
 ### Requisitos
 - **Rust** (`rustup target add aarch64-linux-android`)
@@ -160,7 +162,7 @@ Los scripts autodetectan el NDK desde `ANDROID_NDK_HOME`, `ANDROID_NDK_ROOT`, `A
 ```powershell
 # Windows (PowerShell)
 cd rust-core
-cargo test
+cargo test --locked
 cd ..
 powershell -ExecutionPolicy Bypass -File scripts/build-rust.ps1
 ```
@@ -181,12 +183,13 @@ gradle testDebugUnitTest assembleRelease -PuseDebugSigning=true
 
 ---
 
-## 📂 Estructura del proyecto
+## Estructura del proyecto
 
 ```text
 VoltPulse/
 ├── .github/
 │   ├── workflows/ci.yml       # Gates de Rust, ELF 16KB, JNI, R8 y privacidad
+│   ├── workflows/pages.yml    # Validación y despliegue de GitHub Pages
 │   ├── workflows/release.yml  # Build firmado, apksigner, SLSA y GitHub Release
 │   └── dependabot.yml         # Actualizaciones semanales (cargo, gradle, actions)
 ├── rust-core/                 # Motor nativo Rust (voltpulse_core, 0 bloques unsafe)
@@ -208,12 +211,15 @@ VoltPulse/
 ├── scripts/
 │   ├── build-rust.ps1         # Build portable Windows ARM64 (16 KB aligned)
 │   └── build-rust.sh          # Build portable Linux/macOS/CI ARM64 (16 KB aligned)
-└── docs/screenshots/          # Capturas recortadas del dispositivo real
+├── site/                      # Landing page (voltpulse.s-mazo.tech), SEO y OG assets
+└── docs/
+    ├── icon.svg               # Ícono vectorial usado en los READMEs
+    └── screenshots/           # Capturas recortadas del dispositivo real
 ```
 
 ---
 
-## 📄 Licencia
+## Licencia
 
 Código disponible (*source-available*) bajo **[PolyForm Noncommercial License 1.0.0](LICENSE)** (ver [NOTICE](NOTICE)): gratuito para uso personal, educativo y no comercial.
 

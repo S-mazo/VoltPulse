@@ -177,7 +177,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > release-assets/notes.md <<EOF
-          ## ⚡ VoltPulse ${RELEASE_TAG}
+          ## VoltPulse ${RELEASE_TAG}
 
           Automated release built, verified, signed, and attested by **GitHub Actions**.
 

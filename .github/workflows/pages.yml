@@ -31,8 +31,17 @@ jobs:
           test -f site/CNAME
           test -f site/styles.css
           test -f site/app.js
+          test -f site/favicon.svg
+          test -f site/robots.txt
+          test -f site/sitemap.xml
+          test -f site/site.webmanifest
+          test -f site/apple-touch-icon.png
+          test -f site/assets/app-icon-512.png
+          test -f site/assets/og-image.png
           test -f site/assets/energy-superfast.png
           grep -q 'voltpulse.s-mazo.tech' site/CNAME
+          grep -q 'application/ld+json' site/index.html
+          grep -q 'og-image.png' site/index.html
           echo "OK: site/ validated (CNAME=$(cat site/CNAME))"
 
       - name: Configure GitHub Pages

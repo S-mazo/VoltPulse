@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://voltpulse.s-mazo.tech/sitemap.xml

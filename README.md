@@ -2,11 +2,13 @@
 
 **English** · [Español](README.es.md)
 
-# ⚡ VoltPulse
+<img src="docs/icon.svg" alt="VoltPulse" width="76" height="76" />
+
+# VoltPulse
 
 **Ultra-lightweight Android charging, thermal, CPU & RAM monitor powered by a zero-unsafe-block Rust JNI core and Jetpack Compose.**
 
-**[🌐 Live Website: voltpulse.s-mazo.tech](https://voltpulse.s-mazo.tech)** · **[⬇️ Latest Release](https://github.com/S-mazo/VoltPulse/releases/latest)**
+**[Live Website: voltpulse.s-mazo.tech](https://voltpulse.s-mazo.tech)** · **[Latest Release](https://github.com/S-mazo/VoltPulse/releases/latest)**
 
 [![CI](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml)
 [![Pages](https://github.com/S-mazo/VoltPulse/actions/workflows/pages.yml/badge.svg)](https://voltpulse.s-mazo.tech)
@@ -23,7 +25,7 @@
 
 ---
 
-## ⬇️ Download
+## Download
 
 Get the latest signed build directly from **[GitHub Releases](https://github.com/S-mazo/VoltPulse/releases/latest)**:
 
@@ -34,7 +36,7 @@ Get the latest signed build directly from **[GitHub Releases](https://github.com
 
 ---
 
-## 📸 Real-Device Screenshots
+## Real-Device Screenshots
 
 <table>
   <tr>
@@ -61,7 +63,7 @@ Get the latest signed build directly from **[GitHub Releases](https://github.com
 
 ---
 
-## ✨ Features
+## Features
 
 - **Real-Time Power & Charging**
   - Live wattage (**W**), current (**mA / A**), and voltage (**V**) with EMA smoothing and tabular numerals (`tnum`) to prevent layout jitter.
@@ -81,7 +83,7 @@ Get the latest signed build directly from **[GitHub Releases](https://github.com
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -111,7 +113,7 @@ flowchart LR
 
 ---
 
-## 🔧 Engineering Decisions & Real-World Challenges Solved
+## Engineering Decisions & Real-World Challenges Solved
 
 | Real-World Challenge | Solution Implemented |
 |---|---|
@@ -119,11 +121,11 @@ flowchart LR
 | **OEM inconsistencies in `BatteryManager`** (e.g. Xiaomi reporting `Charge counter` in mAh instead of µAh and varying current polarity) | Automatic unit detection with latching (**µA ↔ mA**, **µAh ↔ mAh**) and automatic polarity calibration (`AUTO / INVERT / NORMAL`). |
 | **16 KB page-size alignment (Android 15/16)** | Linked via NDK with `-Wl,-z,max-page-size=16384`; all 4 `PT_LOAD` segments are verified at `Alignment: 16384`. |
 | **Safety across the JNI boundary** | **`#![deny(unsafe_code)]`** at crate root and **`#[forbid(unsafe_code)]`** on all 4 core logic modules (`engine`, `linux_telemetry`, `power`, `ring_buffer`). Uses an ID-keyed handle registry (`OnceLock<Mutex<HashMap<i64, Arc<Mutex<VoltEngine>>>>>`) with `catch_unwind` and clamped capacity (`1..=3600`): **0 `unsafe` blocks and 0 raw pointers**. |
-| **Tiny APK without bloat** | Zero `material-icons-extended` (25 custom `ImageVector`s), zero Room/Retrofit/charting libraries (pure Compose `Canvas`), R8 + `shrinkResources`, LTO + `opt-level = "z"` + `strip` in Rust → **~1.3 MB release**. |
+| **Tiny APK without bloat** | Zero `material-icons-extended` (25 custom `ImageVector`s), zero Room/Retrofit/charting libraries (pure Compose `Canvas`), R8 + `shrinkResources`, LTO + `opt-level = "z"` + `strip` in Rust → **~1.38 MB release**. |
 
 ---
 
-## 🔒 Security & Privacy by Design
+## Security & Privacy by Design
 
 - **No `INTERNET` permission:** strictly 100% offline — the app cannot open network sockets or send data off-device.
 - **No location, camera, external storage, or root access required.**
@@ -134,7 +136,7 @@ flowchart LR
 
 ---
 
-## ⚙️ CI/CD & Automated Verification
+## CI/CD & Automated Verification
 
 VoltPulse ships full **GitHub Actions** pipelines and weekly **Dependabot** maintenance:
 
@@ -142,12 +144,12 @@ VoltPulse ships full **GitHub Actions** pipelines and weekly **Dependabot** main
   - **`rust-core` job:** `cargo fmt --check`, `cargo clippy --all-targets -D warnings`, `cargo test --locked`, **0 `unsafe` blocks / `unsafe fn` audit**, ARM64 cross-compile via `scripts/build-rust.sh`, **16 KB ELF `PT_LOAD` alignment verification**, **8/8 JNI symbol contract check**, and binary size budget (`< 512 KB`).
   - **`android-app` job:** JVM unit tests, `lintVitalRelease`, R8-minified release build, uncompressed `.so` check (`Stored` for 16 KB alignment), APK size budget (`< 3 MB`), **offline privacy gate** (`aapt2 dump permissions` blocking `INTERNET` and location permissions), and a Markdown verification table in `$GITHUB_STEP_SUMMARY`.
 - **Automated Release ([`release.yml`](.github/workflows/release.yml))** — triggered by `v*.*.*` tags or `workflow_dispatch`:
-  - Re-runs every quality and security gate, signs with encrypted **GitHub Secrets** (always cleaning up temporary signing files in `if: always()`), verifies signatures with `apksigner`, generates `SHA256SUMS.txt`, attaches a **SLSA Build Provenance Attestation** (`actions/attest-build-provenance@v2`), and publishes the GitHub Release.
+  - Re-runs every quality and security gate, signs with encrypted **GitHub Secrets** (always cleaning up temporary signing files in `if: always()`), verifies signatures with `apksigner`, generates `SHA256SUMS.txt`, attaches a **SLSA Build Provenance Attestation** (`actions/attest-build-provenance@v4`), and publishes the GitHub Release.
 - **Dependabot ([`dependabot.yml`](.github/dependabot.yml))** — weekly dependency updates for `cargo`, `gradle`, and `github-actions`.
 
 ---
 
-## 🛠️ Reproducible Build
+## Reproducible Build
 
 ### Prerequisites
 - **Rust** (`rustup target add aarch64-linux-android`)
@@ -181,12 +183,13 @@ gradle testDebugUnitTest assembleRelease -PuseDebugSigning=true
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 VoltPulse/
 ├── .github/
 │   ├── workflows/ci.yml       # Rust, ELF 16KB, JNI, R8 & privacy gates
+│   ├── workflows/pages.yml    # GitHub Pages validation & deployment
 │   ├── workflows/release.yml  # Signed build, apksigner, SLSA & GitHub Release
 │   └── dependabot.yml         # Weekly updates (cargo, gradle, actions)
 ├── rust-core/                 # Native Rust engine (voltpulse_core, 0 unsafe blocks)
@@ -208,12 +211,15 @@ VoltPulse/
 ├── scripts/
 │   ├── build-rust.ps1         # Portable Windows ARM64 build (16 KB aligned)
 │   └── build-rust.sh          # Portable Linux/macOS/CI ARM64 build (16 KB aligned)
-└── docs/screenshots/          # Cropped real-device screenshots
+├── site/                      # Landing page (voltpulse.s-mazo.tech), SEO & OG assets
+└── docs/
+    ├── icon.svg               # Vector launcher icon used in READMEs
+    └── screenshots/           # Cropped real-device screenshots
 ```
 
 ---
 
-## 📄 License
+## License
 
 Source-available under the **[PolyForm Noncommercial License 1.0.0](LICENSE)** (see [NOTICE](NOTICE)): free for personal, educational, and noncommercial use.
 

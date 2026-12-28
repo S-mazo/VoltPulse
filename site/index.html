@@ -4,26 +4,93 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VoltPulse — Precision Android Telemetry in Rust</title>
-  <meta name="description" content="Ultra-lightweight Android battery, charging, thermal, CPU, and RAM/ZRAM telemetry powered by a 100% safe Rust core. Zero internet permission. 8 OLED &amp; daylight themes.">
+  <meta name="description" content="Ultra-lightweight Android battery, charging watts, CC-CV ETA, thermal, CPU &amp; RAM monitor powered by a 0-unsafe Rust core. 100% offline, ~1.38 MB APK.">
+  <meta name="keywords" content="VoltPulse, Android battery monitor, charging watts meter, amperage monitor, Rust Android JNI, CPU frequency monitor, RAM ZRAM telemetry, thermal headroom Android, OLED battery app, offline Android telemetry">
+  <meta name="author" content="Samuel Mazo">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="application-name" content="VoltPulse">
   <meta name="theme-color" content="#000000" id="meta-theme-color">
   <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://voltpulse.s-mazo.tech/">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate" hreflang="en" href="https://voltpulse.s-mazo.tech/">
+  <link rel="alternate" hreflang="es" href="https://voltpulse.s-mazo.tech/">
+  <link rel="alternate" hreflang="x-default" href="https://voltpulse.s-mazo.tech/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1.1.2">
+  <link rel="icon" type="image/png" sizes="512x512" href="assets/app-icon-512.png?v=1.1.2">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1.1.2">
+  <link rel="manifest" href="site.webmanifest">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="VoltPulse">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:url" content="https://voltpulse.s-mazo.tech/">
   <meta property="og:title" content="VoltPulse — Precision Android Telemetry in Rust">
   <meta property="og:description" content="Real-time charging watts, amps, CC-CV ETA, thermals, CPU clusters, RAM/ZRAM, and 8 curated OLED themes. 0 unsafe Rust blocks, 100% offline, ~1.38 MB APK.">
-  <meta property="og:image" content="https://voltpulse.s-mazo.tech/assets/energy-superfast.png">
-  <meta property="og:image:alt" content="VoltPulse Android app displaying Super Fast charging at 25.2 W with live telemetry ring and sparkline">
+  <meta property="og:image" content="https://voltpulse.s-mazo.tech/assets/og-image.png?v=1.1.2">
+  <meta property="og:image:secure_url" content="https://voltpulse.s-mazo.tech/assets/og-image.png?v=1.1.2">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VoltPulse Android app icon — Precision Android Telemetry in Rust">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="VoltPulse — Precision Android Telemetry in Rust">
   <meta name="twitter:description" content="Flagship Android hardware telemetry engineered in safe Rust. 100% offline, 16 KB aligned, ~1.38 MB APK.">
-  <meta name="twitter:image" content="https://voltpulse.s-mazo.tech/assets/energy-superfast.png">
+  <meta name="twitter:image" content="https://voltpulse.s-mazo.tech/assets/og-image.png?v=1.1.2">
+  <meta name="twitter:image:alt" content="VoltPulse Android app icon — Precision Android Telemetry in Rust">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "VoltPulse",
+        "url": "https://voltpulse.s-mazo.tech/",
+        "description": "Ultra-lightweight Android battery, charging watts, CC-CV ETA, thermal, CPU cluster, and RAM/ZRAM monitor powered by a 0-unsafe Rust JNI core. 100% offline, 8 curated OLED & daylight themes.",
+        "image": "https://voltpulse.s-mazo.tech/assets/app-icon-512.png",
+        "screenshot": [
+          "https://voltpulse.s-mazo.tech/assets/energy-superfast.png",
+          "https://voltpulse.s-mazo.tech/assets/system-cpu-ram.png",
+          "https://voltpulse.s-mazo.tech/assets/device-rust-core.png",
+          "https://voltpulse.s-mazo.tech/assets/themes-studio.png"
+        ],
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Android 8.0 - 16",
+        "softwareVersion": "1.1.0",
+        "fileSize": "1.38MB",
+        "downloadUrl": "https://github.com/S-mazo/VoltPulse/releases/download/v1.1.0/VoltPulse-v1.1.0-arm64-v8a.apk",
+        "releaseNotes": "https://github.com/S-mazo/VoltPulse/releases/tag/v1.1.0",
+        "license": "https://polyformproject.org/licenses/noncommercial/1.0.0",
+        "inLanguage": ["en", "es"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free for personal, educational, and noncommercial use under PolyForm Noncommercial License 1.0.0."
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Samuel Mazo",
+          "url": "https://s-mazo.tech/",
+          "sameAs": [
+            "https://github.com/S-mazo"
+          ]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "name": "VoltPulse",
+        "url": "https://voltpulse.s-mazo.tech/",
+        "inLanguage": ["en", "es"]
+      }
+    ]
+  }
+  </script>
 
   <script>
     try {
@@ -36,7 +103,7 @@
       if (l === 'es' || l === 'en') document.documentElement.setAttribute('lang', l);
     } catch (_) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=1.1.1">
+  <link rel="stylesheet" href="styles.css?v=1.1.2">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip_to_content">Skip to main content</a>
@@ -358,7 +425,7 @@
           <figure class="shot-card">
             <button type="button" class="shot-trigger" data-shot-index="0" aria-label="Inspect Energy & Super Fast screenshot">
               <div class="device-frame">
-                <img src="assets/energy-superfast.png" alt="VoltPulse Energy screen showing Super Fast charging at 25.2 W, +5,720 mA, 4.40 V, 33.4 °C and live Watts sparkline" decoding="async" width="1080" height="2160">
+                <img src="assets/energy-superfast.png" alt="VoltPulse Energy screen showing Super Fast charging at 25.2 W, +5,720 mA, 4.40 V, 33.4 °C and live Watts sparkline" loading="lazy" decoding="async" width="1080" height="2160">
               </div>
             </button>
             <figcaption>
@@ -370,7 +437,7 @@
           <figure class="shot-card">
             <button type="button" class="shot-trigger" data-shot-index="1" aria-label="Inspect System CPU & RAM screenshot">
               <div class="device-frame">
-                <img src="assets/system-cpu-ram.png" alt="VoltPulse System screen showing 8-core CPU frequency clusters and RAM/ZRAM utilization bars" decoding="async" width="1080" height="2160">
+                <img src="assets/system-cpu-ram.png" alt="VoltPulse System screen showing 8-core CPU frequency clusters and RAM/ZRAM utilization bars" loading="lazy" decoding="async" width="1080" height="2160">
               </div>
             </button>
             <figcaption>
@@ -382,7 +449,7 @@
           <figure class="shot-card">
             <button type="button" class="shot-trigger" data-shot-index="2" aria-label="Inspect Device & Rust Core screenshot">
               <div class="device-frame">
-                <img src="assets/device-rust-core.png" alt="VoltPulse Device screen showing Rust Core Engine active, Xiaomi Android 16 kernel specs, and battery health" decoding="async" width="1080" height="2160">
+                <img src="assets/device-rust-core.png" alt="VoltPulse Device screen showing Rust Core Engine active, Xiaomi Android 16 kernel specs, and battery health" loading="lazy" decoding="async" width="1080" height="2160">
               </div>
             </button>
             <figcaption>
@@ -394,7 +461,7 @@
           <figure class="shot-card">
             <button type="button" class="shot-trigger" data-shot-index="3" aria-label="Inspect Themes Studio screenshot">
               <div class="device-frame">
-                <img src="assets/themes-studio.png" alt="VoltPulse Themes screen displaying 8 OLED and daylight palettes with live preview chart" decoding="async" width="1080" height="2160">
+                <img src="assets/themes-studio.png" alt="VoltPulse Themes screen displaying 8 OLED and daylight palettes with live preview chart" loading="lazy" decoding="async" width="1080" height="2160">
               </div>
             </button>
             <figcaption>
@@ -723,6 +790,6 @@
     </svg>
   </a>
 
-  <script src="app.js?v=1.1.1" defer></script>
+  <script src="app.js?v=1.1.2" defer></script>
 </body>
 </html>
