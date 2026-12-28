@@ -125,8 +125,9 @@ class TelemetryRepository(
     fun setForegroundActive(active: Boolean) {
         synchronized(stateLock) {
             if (foregroundActive == active) return
+            val wokeFromBackground = active && !foregroundActive
             foregroundActive = active
-            reconcileSamplingLoopLocked()
+            reconcileSamplingLoopLocked(restartImmediately = wokeFromBackground)
         }
     }
 
@@ -195,16 +196,27 @@ class TelemetryRepository(
         !isClosed && (foregroundActive || serviceActive) && !_isPaused.value
     }
 
-    private fun reconcileSamplingLoopLocked() {
+    private fun effectiveIntervalMs(prefs: UserPreferences): Long {
+        val isForeground = synchronized(stateLock) { foregroundActive }
+        return when {
+            isForeground -> prefs.sampleIntervalMs.coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS)
+            collector.isScreenInteractive() -> maxOf(prefs.sampleIntervalMs, BG_SCREEN_ON_INTERVAL_MS)
+            else -> BG_SCREEN_OFF_INTERVAL_MS
+        }
+    }
+
+    private fun reconcileSamplingLoopLocked(restartImmediately: Boolean = false) {
         val shouldRun = !isClosed && (foregroundActive || serviceActive) && !_isPaused.value
         if (shouldRun) {
+            if (restartImmediately) {
+                samplingJob?.cancel()
+                samplingJob = null
+            }
             if (samplingJob?.isActive != true) {
                 samplingJob = scope.launch {
                     while (isActive && shouldSample()) {
                         performSample()
-                        val intervalMs = prefsRepo.preferences.value.sampleIntervalMs
-                            .coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS)
-                        delay(intervalMs)
+                        delay(effectiveIntervalMs(prefsRepo.preferences.value))
                     }
                 }
             }
@@ -275,9 +287,11 @@ class TelemetryRepository(
             }
         }
 
-        val storage = collector.readStorage()
-        val network = collector.readNetwork()
-        val display = collector.readDisplay()
+        val isForeground = synchronized(stateLock) { foregroundActive }
+        val prevSnapshot = _snapshot.value
+        val storage = if (isForeground) collector.readStorage() else prevSnapshot.storage
+        val network = if (isForeground) collector.readNetwork() else prevSnapshot.network
+        val display = if (isForeground) collector.readDisplay() else prevSnapshot.display
 
         val built = if (nativeResult != null) {
             buildNativeSnapshot(
@@ -604,5 +618,7 @@ class TelemetryRepository(
         private const val CPU_CORE_STRIDE = 4
         private const val MIN_INTERVAL_MS = 500L
         private const val MAX_INTERVAL_MS = 3000L
+        private const val BG_SCREEN_ON_INTERVAL_MS = 3000L
+        private const val BG_SCREEN_OFF_INTERVAL_MS = 15_000L
     }
 }

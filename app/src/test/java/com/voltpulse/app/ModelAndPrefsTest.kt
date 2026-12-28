@@ -282,6 +282,8 @@ class ModelAndPrefsTest {
         assertEquals("Bluetooth", es.localizeTransport("bluetooth"))
         assertEquals("VPN", es.localizeTransport("vpn"))
         assertEquals("Satellite", en.localizeTransport("Satellite"))
+        assertEquals("Stop monitoring", en.notifStopMonitoring)
+        assertEquals("Detener monitoreo", es.notifStopMonitoring)
     }
 
     private fun <E : Enum<E>> assertEnumMapComplete(entries: List<E>, map: Map<E, String>) {

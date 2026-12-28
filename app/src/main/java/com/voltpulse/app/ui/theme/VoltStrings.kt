@@ -188,6 +188,9 @@ data class VoltStrings(
     val customizeMoveUpDesc: String,
     val customizeMoveDownDesc: String,
 
+    // Notification
+    val notifStopMonitoring: String,
+
     // Enum labels & localizers
     val chargeTierLabels: Map<ChargeTier, String>,
     val plugSourceLabels: Map<PlugSource, String>,
@@ -413,6 +416,8 @@ val EnglishStrings = VoltStrings(
     customizeShowDesc = "Show",
     customizeMoveUpDesc = "Move up",
     customizeMoveDownDesc = "Move down",
+
+    notifStopMonitoring = "Stop monitoring",
 
     chargeTierLabels = mapOf(
         ChargeTier.DISCHARGING to "Discharging",
@@ -663,6 +668,8 @@ val SpanishStrings = VoltStrings(
     customizeShowDesc = "Mostrar",
     customizeMoveUpDesc = "Subir",
     customizeMoveDownDesc = "Bajar",
+
+    notifStopMonitoring = "Detener monitoreo",
 
     chargeTierLabels = mapOf(
         ChargeTier.DISCHARGING to "Descargando",

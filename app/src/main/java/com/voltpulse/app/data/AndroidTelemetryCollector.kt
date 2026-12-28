@@ -217,6 +217,12 @@ class AndroidTelemetryCollector(private val context: Context) {
         )
     }
 
+    fun isScreenInteractive(): Boolean = try {
+        powerManager?.isInteractive ?: true
+    } catch (_: Throwable) {
+        true
+    }
+
     fun readStorage(): StorageMetrics {
         return try {
             val stat = StatFs(Environment.getDataDirectory().path)

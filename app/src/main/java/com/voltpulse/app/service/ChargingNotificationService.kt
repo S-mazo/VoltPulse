@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.voltpulse.app.MainActivity
@@ -37,9 +38,11 @@ class ChargingNotificationService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var notificationManager: NotificationManager? = null
+    private var powerManager: PowerManager? = null
     private var receiverRegistered = false
     private var observerStarted = false
     private var channelLanguage: AppLanguage? = null
+    private var lastNotifKey: Triple<String, String, AppLanguage>? = null
 
     private val powerDisconnectedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -52,6 +55,7 @@ class ChargingNotificationService : Service() {
     override fun onCreate() {
         super.onCreate()
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
         val initialLanguage = (application as? VoltPulseApplication)
             ?.preferencesRepository
             ?.preferences
@@ -73,11 +77,19 @@ class ChargingNotificationService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val app = application as VoltPulseApplication
+        if (intent?.action == ACTION_STOP_MONITORING) {
+            app.preferencesRepository.update { it.copy(chargingNotificationEnabled = false) }
+            stopServiceCleanly()
+            return START_NOT_STICKY
+        }
+
         val initialSnapshot = app.telemetryRepository.snapshot.value
         val initialPrefs = app.preferencesRepository.preferences.value
 
         ensureNotificationChannel(initialPrefs.language)
-        startInForeground(buildNotification(initialSnapshot, initialPrefs))
+        val initialPair = formatTitleAndSummary(initialSnapshot, initialPrefs)
+        lastNotifKey = Triple(initialPair.first, initialPair.second, initialPrefs.language)
+        startInForeground(buildNotification(initialPair.first, initialPair.second, initialPrefs))
 
         if (!initialPrefs.chargingNotificationEnabled) {
             stopServiceCleanly()
@@ -99,11 +111,22 @@ class ChargingNotificationService : Service() {
                             stopServiceCleanly()
                             return@collect
                         }
+                        val isInteractive = try {
+                            powerManager?.isInteractive ?: true
+                        } catch (_: Throwable) {
+                            true
+                        }
+                        if (!isInteractive) return@collect
+
                         ensureNotificationChannel(prefs.language)
+                        val (title, summary) = formatTitleAndSummary(snap, prefs)
+                        val key = Triple(title, summary, prefs.language)
+                        if (key == lastNotifKey) return@collect
+                        lastNotifKey = key
                         try {
                             notificationManager?.notify(
                                 NOTIFICATION_ID,
-                                buildNotification(snap, prefs),
+                                buildNotification(title, summary, prefs),
                             )
                         } catch (_: Throwable) {
                             // Ignore transient notification update errors
@@ -172,19 +195,12 @@ class ChargingNotificationService : Service() {
         return createConfigurationContext(config)
     }
 
-    private fun buildNotification(snapshot: VoltSnapshot, prefs: UserPreferences): Notification {
+    private fun formatTitleAndSummary(
+        snapshot: VoltSnapshot,
+        prefs: UserPreferences,
+    ): Pair<String, String> {
         val strings = stringsFor(prefs.language)
         val power = snapshot.power
-        val openIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
-        val contentPendingIntent = PendingIntent.getActivity(
-            this,
-            0,
-            openIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
         val wattsText = String.format(Locale.US, "%.1f W", abs(power.wattsSmoothed))
         val currentText = when (prefs.currentUnit) {
             CurrentUnit.MILLIAMPS -> String.format(Locale.US, "%+,.0f mA", power.currentMaSmoothed)
@@ -210,12 +226,41 @@ class ChargingNotificationService : Service() {
         }
 
         val title = "${power.levelPct}% · ${strings.chargeTier(power.chargeTier)}"
+        return title to summary
+    }
+
+    private fun buildNotification(
+        title: String,
+        summary: String,
+        prefs: UserPreferences,
+    ): Notification {
+        val strings = stringsFor(prefs.language)
+        val openIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val contentPendingIntent = PendingIntent.getActivity(
+            this,
+            0,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val stopIntent = Intent(this, ChargingNotificationService::class.java).apply {
+            action = ACTION_STOP_MONITORING
+        }
+        val stopPendingIntent = PendingIntent.getService(
+            this,
+            REQUEST_STOP,
+            stopIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bolt)
             .setContentTitle(title)
             .setContentText(summary)
             .setContentIntent(contentPendingIntent)
+            .addAction(0, strings.notifStopMonitoring, stopPendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -235,6 +280,8 @@ class ChargingNotificationService : Service() {
     companion object {
         const val CHANNEL_ID = "voltpulse_charging"
         const val NOTIFICATION_ID = 4201
+        const val ACTION_STOP_MONITORING = "com.voltpulse.app.action.STOP_MONITORING"
+        private const val REQUEST_STOP = 4202
 
         fun syncServiceState(context: Context, enabled: Boolean) {
             val appContext = context.applicationContext
