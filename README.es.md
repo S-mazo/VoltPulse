@@ -26,7 +26,7 @@
 
 Obtén la última versión firmada directamente desde **[GitHub Releases](https://github.com/S-mazo/VoltPulse/releases/latest)**:
 
-- **Archivo:** `VoltPulse-v1.0.0-arm64-v8a.apk` (`~1.3 MB`)
+- **Archivo:** `VoltPulse-v1.1.0-arm64-v8a.apk` (`~1.4 MB`)
 - **Compatibilidad:** Android **8.0 – 16** (API 26–36), arquitectura **`arm64-v8a`** (alineado a 16 KB)
 - **Integridad:** verifica la descarga con el archivo `SHA256SUMS.txt` adjunto en la release.
 - **Instalación:** abre el APK en tu teléfono y habilita *"Instalar apps desconocidas"* para tu navegador o gestor de archivos.
