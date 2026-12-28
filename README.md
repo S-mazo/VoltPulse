@@ -6,7 +6,10 @@
 
 **Ultra-lightweight Android charging, thermal, CPU & RAM monitor powered by a zero-unsafe-block Rust JNI core and Jetpack Compose.**
 
+**[🌐 Live Website: voltpulse.s-mazo.tech](https://voltpulse.s-mazo.tech)** · **[⬇️ Latest Release](https://github.com/S-mazo/VoltPulse/releases/latest)**
+
 [![CI](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml)
+[![Pages](https://github.com/S-mazo/VoltPulse/actions/workflows/pages.yml/badge.svg)](https://voltpulse.s-mazo.tech)
 [![Release](https://img.shields.io/github/v/release/S-mazo/VoltPulse?style=flat-square&label=Release&color=2563EB)](https://github.com/S-mazo/VoltPulse/releases/latest)
 ![Rust Core](https://img.shields.io/badge/Rust_Core-0_unsafe_blocks-000000?style=flat-square&logo=rust&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21_+_Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
@@ -53,7 +56,7 @@ Get the latest signed build directly from **[GitHub Releases](https://github.com
   </tr>
 </table>
 
-<sub>Captured on a real Android 16 (API 36, <code>arm64-v8a</code>) device running the R8-minified release binary. The in-app UI is currently in Spanish. Status and navigation bars were cropped for privacy.</sub>
+<sub>Captured on a real Android 16 (API 36, <code>arm64-v8a</code>) device running the R8-minified release binary. The app supports both <b>English</b> and <b>Español</b> (first-launch language picker + instant switcher in Themes). Status and navigation bars were cropped for privacy.</sub>
 
 ---
 

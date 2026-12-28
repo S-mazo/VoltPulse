@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoltPulse — Precision Android Telemetry in Rust</title>
+  <meta name="description" content="Ultra-lightweight Android battery, charging, thermal, CPU, and RAM/ZRAM telemetry powered by a 100% safe Rust core. Zero internet permission. 8 OLED &amp; daylight themes.">
+  <meta name="theme-color" content="#000000" id="meta-theme-color">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://voltpulse.s-mazo.tech/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VoltPulse">
+  <meta property="og:url" content="https://voltpulse.s-mazo.tech/">
+  <meta property="og:title" content="VoltPulse — Precision Android Telemetry in Rust">
+  <meta property="og:description" content="Real-time charging watts, amps, CC-CV ETA, thermals, CPU clusters, RAM/ZRAM, and 8 curated OLED themes. 0 unsafe Rust blocks, 100% offline, ~1.33 MB APK.">
+  <meta property="og:image" content="https://voltpulse.s-mazo.tech/assets/energy-superfast.png">
+  <meta property="og:image:alt" content="VoltPulse Android app displaying Super Fast charging at 25.2 W with live telemetry ring and sparkline">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VoltPulse — Precision Android Telemetry in Rust">
+  <meta name="twitter:description" content="Flagship Android hardware telemetry engineered in safe Rust. 100% offline, 16 KB aligned, ~1.33 MB APK.">
+  <meta name="twitter:image" content="https://voltpulse.s-mazo.tech/assets/energy-superfast.png">
+
+  <script>
+    try {
+      var t = localStorage.getItem('vp-theme');
+      if (t && /^(obsidian|midnight|nordic|amber|crimson|violet|porcelain|paper)$/.test(t)) {
+        document.documentElement.setAttribute('data-theme', t);
+      }
+      var l = localStorage.getItem('vp-lang');
+      if (!l) l = (navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+      if (l === 'es' || l === 'en') document.documentElement.setAttribute('lang', l);
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip_to_content">Skip to main content</a>
+
+  <!-- Ambient radial glow synced to active accent -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--primary"></div>
+    <div class="ambient-orb ambient-orb--hero"></div>
+  </div>
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="site-header" id="top">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="VoltPulse Home">
+        <span class="brand-wordmark">VoltPulse</span>
+        <span class="brand-dot" aria-hidden="true"></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#screenshots" data-i18n="nav_screenshots">Screenshots</a>
+        <a href="#engineering" data-i18n="nav_engineering">Engineering</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language" title="EN / ES">
+          <span class="lang-option" data-lang-opt="en">EN</span>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <span class="lang-option" data-lang-opt="es">ES</span>
+        </button>
+
+        <div class="theme-popover-wrap">
+          <button type="button" class="icon-pill-btn" id="theme-quick-btn" aria-expanded="false" aria-controls="theme-popover" aria-label="Select theme palette" title="Theme Studio">
+            <span class="swatch-live-dot" aria-hidden="true"></span>
+            <span class="swatch-live-label" id="active-theme-short">OLED</span>
+          </button>
+          <div class="theme-popover" id="theme-popover" role="menu" aria-label="Curated themes" hidden>
+            <div class="theme-popover-grid" id="theme-popover-grid"></div>
+            <a href="#themes" class="theme-popover-footer" id="theme-popover-jump" data-i18n="theme_open_studio">Open Theme Studio →</a>
+          </div>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#themes" data-i18n="nav_themes">Themes</a>
+      <a href="#screenshots" data-i18n="nav_screenshots">Screenshots</a>
+      <a href="#engineering" data-i18n="nav_engineering">Engineering</a>
+      <a href="#download" data-i18n="nav_download">Download</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="live-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span data-i18n="hero_badge">LIVE · Rust Core · 0 unsafe blocks</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="hero_title">Precision Android telemetry, engineered in Rust.</h1>
+
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            Real-time charging watts, signed current, voltage, CC-CV ETA, thermals, CPU clusters, and RAM/ZRAM inside a pure OLED instrument. 8 calibrated themes. 100% offline.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="https://github.com/S-mazo/VoltPulse/releases/latest" class="btn btn-primary js-apk-link" id="hero-download-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <path d="M5 21h14"></path>
+              </svg>
+              <span data-i18n="cta_download">Download APK</span>
+              <span class="btn-meta tabular js-version-tag">v1.0.0</span>
+            </a>
+
+            <a href="https://github.com/S-mazo/VoltPulse" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+              </svg>
+              <span data-i18n="cta_github">View on GitHub</span>
+            </a>
+          </div>
+
+          <ul class="hero-specs" aria-label="Key technical specifications">
+            <li><span class="tabular js-size-inline">1.33 MB</span> APK</li>
+            <li aria-hidden="true" class="spec-sep">·</li>
+            <li data-i18n="spec_android">Android 8–16</li>
+            <li aria-hidden="true" class="spec-sep">·</li>
+            <li data-i18n="spec_aligned">16 KB aligned</li>
+            <li aria-hidden="true" class="spec-sep">·</li>
+            <li data-i18n="spec_offline">100% Offline</li>
+          </ul>
+        </div>
+
+        <!-- Interactive Hero Gauge Card (Mirrors Real Android App) -->
+        <div class="hero-instrument-col">
+          <div class="scenario-bar" role="tablist" aria-label="Interactive telemetry scenarios">
+            <button type="button" role="tab" class="scenario-pill is-active" data-scenario="superfast" aria-selected="true">
+              <span class="scenario-dot" style="--s-dot:#22D3EE"></span>
+              <span data-i18n="sc_superfast">Super Fast</span>
+            </button>
+            <button type="button" role="tab" class="scenario-pill" data-scenario="hypercharge" aria-selected="false">
+              <span class="scenario-dot" style="--s-dot:#38BDF8"></span>
+              <span data-i18n="sc_hypercharge">HyperCharge</span>
+            </button>
+            <button type="button" role="tab" class="scenario-pill" data-scenario="warm" aria-selected="false">
+              <span class="scenario-dot" style="--s-dot:#F59E0B"></span>
+              <span data-i18n="sc_warm">Warm</span>
+            </button>
+            <button type="button" role="tab" class="scenario-pill" data-scenario="discharging" aria-selected="false">
+              <span class="scenario-dot scenario-dot--preset"></span>
+              <span data-i18n="sc_discharging">Discharging</span>
+            </button>
+          </div>
+
+          <article class="instrument-card" id="hero-gauge-card" aria-label="Interactive VoltPulse live gauge preview">
+            <div class="instrument-topbar">
+              <div class="instrument-brand">
+                <span>VoltPulse</span>
+                <span class="instrument-brand-dot" aria-hidden="true"></span>
+              </div>
+              <div class="instrument-live-pill">
+                <span class="instrument-live-dot" aria-hidden="true"></span>
+                <span class="tabular" data-i18n="gauge_live_pill">LIVE · 1s</span>
+              </div>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 260 260" role="img" aria-label="Radial battery power gauge">
+                <defs>
+                  <filter id="gauge-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="5" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+                <!-- Track -->
+                <circle class="gauge-track" cx="130" cy="130" r="108" fill="none" stroke-width="11"/>
+                <!-- Active arc -->
+                <circle class="gauge-arc" id="gauge-arc" cx="130" cy="130" r="108" fill="none" stroke-width="11" stroke-linecap="round" transform="rotate(-90 130 130)" filter="url(#gauge-glow)"/>
+                <!-- Leading-edge dot -->
+                <g id="gauge-dot-group">
+                  <circle class="gauge-dot-halo" id="gauge-dot-halo" cx="130" cy="22" r="14"/>
+                  <circle class="gauge-dot-core" id="gauge-dot-core" cx="130" cy="22" r="5"/>
+                </g>
+              </svg>
+
+              <div class="gauge-center">
+                <span class="gauge-pct tabular" id="gauge-pct">78%</span>
+                <span class="gauge-watts tabular" id="gauge-watts">25.2 W</span>
+                <span class="gauge-status-pill" id="gauge-status-pill">
+                  <span class="gauge-status-dot" aria-hidden="true"></span>
+                  <span id="gauge-status-text">Super Fast</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="gauge-metrics">
+              <div class="gauge-metric">
+                <span class="metric-label" data-i18n="metric_current">Current</span>
+                <span class="metric-value metric-value--accent tabular" id="metric-current">+5,720 mA</span>
+              </div>
+              <div class="gauge-metric">
+                <span class="metric-label" data-i18n="metric_voltage">Voltage</span>
+                <span class="metric-value tabular" id="metric-voltage">4.40 V</span>
+              </div>
+              <div class="gauge-metric">
+                <span class="metric-label" data-i18n="metric_temp">Temp</span>
+                <span class="metric-value tabular" id="metric-temp">33.4 °C</span>
+              </div>
+            </div>
+
+            <div class="gauge-eta-bar">
+              <span class="gauge-eta-left">
+                <svg class="gauge-eta-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+                <span class="tabular" id="gauge-eta">~13 min to 100%</span>
+              </span>
+              <span class="gauge-source" id="gauge-source">AC Adapter</span>
+            </div>
+
+            <div class="sparkline-panel">
+              <div class="sparkline-head">
+                <div>
+                  <div class="sparkline-title" data-i18n="spark_title">Live trend</div>
+                  <div class="sparkline-sub" data-i18n="spark_sub">Latest sampled window</div>
+                </div>
+                <div class="sparkline-accent-tag tabular" id="spark-accent-tag">Cyan semantic</div>
+              </div>
+
+              <div class="spark-tabs" role="tablist" aria-label="Sparkline metric">
+                <button type="button" role="tab" class="spark-tab is-active" data-metric="watts" aria-selected="true" data-i18n="tab_watts">Watts</button>
+                <button type="button" role="tab" class="spark-tab" data-metric="current" aria-selected="false" data-i18n="tab_current">Current</button>
+                <button type="button" role="tab" class="spark-tab" data-metric="temp" aria-selected="false" data-i18n="tab_temp">Temp</button>
+              </div>
+
+              <div class="spark-stats tabular">
+                <span><em data-i18n="stat_min">MIN</em> <strong id="spark-min">6.0 W</strong></span>
+                <span class="spark-stat-act"><em data-i18n="stat_act">NOW</em> <strong id="spark-act">25.2 W</strong></span>
+                <span><em data-i18n="stat_max">MAX</em> <strong id="spark-max">25.2 W</strong></span>
+              </div>
+
+              <div class="spark-canvas-wrap">
+                <canvas id="hero-sparkline" width="600" height="150" aria-label="Animated telemetry sparkline chart"></canvas>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live 8-Theme Studio Bar -->
+    <section class="themes-section" id="themes">
+      <div class="container">
+        <div class="studio-card">
+          <div class="studio-head">
+            <div>
+              <h2 class="section-eyebrow-title" data-i18n="themes_title">8 Curated Themes — Try Live</h2>
+              <p class="section-sub-compact" data-i18n="themes_sub">OLED true-black surfaces and daylight-tuned reading palettes. Clicking any swatch re-themes this entire page instantly.</p>
+            </div>
+            <div class="studio-active-pill">
+              <span class="swatch-live-dot" aria-hidden="true"></span>
+              <span id="studio-active-name">Obsidian OLED</span>
+            </div>
+          </div>
+
+          <div class="theme-grid" id="theme-grid" role="radiogroup" aria-label="VoltPulse color palettes">
+            <!-- Populated cleanly via app.js from the single authoritative theme catalog -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features Strip -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="features_kicker">INSTRUMENT CAPABILITIES</span>
+          <h2 class="section-title" data-i18n="features_title">Built like lab gear, sized like a utility.</h2>
+          <p class="section-desc" data-i18n="features_desc">Every reading comes straight from hardware nodes and Android power APIs — zero bloat, zero ads, zero telemetry phoning home.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat1_title">Power &amp; CC-CV ETA</h3>
+            <p data-i18n="feat1_desc">Signed milliamps, live wattage, cell voltage, AC/USB/Wireless source detection, and taper-aware ETA modeling for fast charging and discharge.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="12" height="12" rx="2"/>
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat2_title">CPU Clusters &amp; RAM / ZRAM</h3>
+            <p data-i18n="feat2_desc">Per-core clock bars grouped by Efficiency and Performance clusters, cluster averages, max frequencies, plus segmented memory, cache, and ZRAM usage.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0Z"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat3_title">Thermals &amp; Battery Health</h3>
+            <p data-i18n="feat3_desc">Live battery temperature, PowerManager thermal headroom, design vs. estimated capacity, charge cycles, SoC platform, kernel build, and uptime.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+              </svg>
+            </div>
+            <h3 data-i18n="feat4_title">OLED Craft &amp; Semantic Accent</h3>
+            <p data-i18n="feat4_desc">Tabular numerals eliminate jitter at 1s refresh rates. Dynamic semantic accents subtly shift with heat or hypercharging across 8 OLED and light palettes.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real-Device Screenshots Gallery -->
+    <section class="section" id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="shots_kicker">REAL DEVICE CAPTURES</span>
+          <h2 class="section-title" data-i18n="shots_title">Captured straight from Android 16 hardware.</h2>
+          <p class="section-desc" data-i18n="shots_desc">No mockups or synthetic renders. Click any screen to inspect full-resolution detail.</p>
+        </div>
+
+        <div class="screenshots-grid" id="screenshots-grid">
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot-index="0" aria-label="Inspect Energy & Super Fast screenshot">
+              <div class="device-frame">
+                <img src="assets/energy-superfast.png" alt="VoltPulse Energy screen showing Super Fast charging at 25.2 W, +5,720 mA, 4.40 V, 33.4 °C and live Watts sparkline" decoding="async" width="1080" height="2160">
+              </div>
+            </button>
+            <figcaption>
+              <strong data-i18n="shot0_title">Energy · Super Fast</strong>
+              <span data-i18n="shot0_desc">25.2 W radial ring, +5,720 mA, 4.40 V, dynamic cyan accent and live Watts trend.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot-index="1" aria-label="Inspect System CPU & RAM screenshot">
+              <div class="device-frame">
+                <img src="assets/system-cpu-ram.png" alt="VoltPulse System screen showing 8-core CPU frequency clusters and RAM/ZRAM utilization bars" decoding="async" width="1080" height="2160">
+              </div>
+            </button>
+            <figcaption>
+              <strong data-i18n="shot1_title">System · CPU &amp; RAM</strong>
+              <span data-i18n="shot1_desc">6 Efficiency + 2 Performance cores via cpufreq fallback, load curve and RAM/ZRAM bar.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot-index="2" aria-label="Inspect Device & Rust Core screenshot">
+              <div class="device-frame">
+                <img src="assets/device-rust-core.png" alt="VoltPulse Device screen showing Rust Core Engine active, Xiaomi Android 16 kernel specs, and battery health" decoding="async" width="1080" height="2160">
+              </div>
+            </button>
+            <figcaption>
+              <strong data-i18n="shot2_title">Device · Rust Core</strong>
+              <span data-i18n="shot2_desc">Native aarch64 16 KB aligned engine, SoC &amp; Android 16 kernel info, health &amp; cycles.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="shot-card">
+            <button type="button" class="shot-trigger" data-shot-index="3" aria-label="Inspect Themes Studio screenshot">
+              <div class="device-frame">
+                <img src="assets/themes-studio.png" alt="VoltPulse Themes screen displaying 8 OLED and daylight palettes with live preview chart" decoding="async" width="1080" height="2160">
+              </div>
+            </button>
+            <figcaption>
+              <strong data-i18n="shot3_title">Themes · 8 Palettes</strong>
+              <span data-i18n="shot3_desc">Live hairline preview, 6 dark OLED + 2 daylight themes and semantic accent toggle.</span>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="mobile-swipe-hint" aria-hidden="true" data-i18n="shots_swipe_hint">Swipe horizontally to browse all 4 screens →</p>
+      </div>
+    </section>
+
+    <!-- Engineering & Security Bento Grid -->
+    <section class="section" id="engineering">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="eng_kicker">ENGINEERING &amp; SECURITY</span>
+          <h2 class="section-title" data-i18n="eng_title">Memory-safe core. Verified supply chain.</h2>
+          <p class="section-desc" data-i18n="eng_desc">Designed to be audited in minutes — minimal surface area, explicit compiler forbids, and automated provenance checks on every release.</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Rust Core Engine -->
+          <article class="bento-card bento-span-7">
+            <div class="bento-top">
+              <span class="bento-tag bento-tag--accent" data-i18n="bento1_tag">Rust Core Engine</span>
+              <span class="bento-pill tabular">~368 KB .so</span>
+            </div>
+            <h3 data-i18n="bento1_title">0 unsafe blocks in telemetry core</h3>
+            <p data-i18n="bento1_desc">Compiled with crate-level #![deny(unsafe_code)] and strict #[forbid(unsafe_code)] across 4 core modules. Session handles live inside a synchronized OnceLock + Mutex + HashMap registry backed by fixed ring buffers for deterministic memory usage.</p>
+            <div class="code-chip-row">
+              <code>#![deny(unsafe_code)]</code>
+              <code>#[forbid(unsafe_code)] ×4</code>
+              <code>OnceLock&lt;Mutex&lt;HashMap&gt;&gt;</code>
+              <code data-i18n="chip_ring">Fixed ring buffers</code>
+            </div>
+          </article>
+
+          <!-- Android 16 Ready -->
+          <article class="bento-card bento-span-5">
+            <div class="bento-top">
+              <span class="bento-tag" data-i18n="bento2_tag">Android 16 Ready</span>
+              <span class="bento-pill tabular">API 26–36</span>
+            </div>
+            <h3 data-i18n="bento2_title">Built for strict SELinux &amp; modern kernels</h3>
+            <ul class="bento-list">
+              <li data-i18n="bento2_li1">SELinux fallback: <code>/proc/stat</code> → <code>cpufreq</code> weighted load</li>
+              <li data-i18n="bento2_li2"><code>PowerManager</code> thermal headroom integration</li>
+              <li data-i18n="bento2_li3">16 KB ELF <code>PT_LOAD</code> page alignment verified</li>
+              <li data-i18n="bento2_li4">Xiaomi mAh &amp; current polarity auto-calibration</li>
+            </ul>
+          </article>
+
+          <!-- 100% Offline Privacy -->
+          <article class="bento-card bento-span-5">
+            <div class="bento-top">
+              <span class="bento-tag" data-i18n="bento3_tag">100% Offline Privacy</span>
+              <span class="bento-pill" data-i18n="bento3_pill">0 Permissions</span>
+            </div>
+            <h3 data-i18n="bento3_title">Structurally incapable of phoning home</h3>
+            <ul class="bento-list">
+              <li data-i18n="bento3_li1">No <code>INTERNET</code> permission — asserted by <code>aapt2</code> in CI</li>
+              <li data-i18n="bento3_li2">No location, Bluetooth, or background trackers</li>
+              <li data-i18n="bento3_li3"><code>allowBackup="false"</code> keeps device telemetry local</li>
+              <li data-i18n="bento3_li4">This landing page ships zero cookies or analytics</li>
+            </ul>
+          </article>
+
+          <!-- CI/CD & Supply Chain -->
+          <article class="bento-card bento-span-7">
+            <div class="bento-top">
+              <span class="bento-tag" data-i18n="bento4_tag">CI/CD &amp; Supply Chain</span>
+              <a href="https://github.com/S-mazo/VoltPulse/actions" target="_blank" rel="noopener noreferrer" class="bento-badge-link">
+                <span class="pulse-dot pulse-dot--sm" aria-hidden="true"></span>
+                <span>SLSA Provenance</span>
+              </a>
+            </div>
+            <h3 data-i18n="bento4_title">Dual pipelines &amp; verifiable release binaries</h3>
+            <p data-i18n="bento4_desc">GitHub Actions builds the native Rust library and Android APK across dual CI workflows, verifying all 8/8 JNI exports, uncompressed .so packaging, Dependabot updates, and SLSA Build Provenance Attestation before publishing SHA256SUMS.txt.</p>
+            <div class="pipeline-pills">
+              <span class="pipeline-pill" data-i18n="pipe_jni">✓ 8/8 JNI exports</span>
+              <span class="pipeline-pill" data-i18n="pipe_uncomp">✓ Uncompressed .so</span>
+              <span class="pipeline-pill" data-i18n="pipe_dep">✓ Dependabot</span>
+              <a href="https://github.com/S-mazo/VoltPulse/actions" target="_blank" rel="noopener noreferrer" class="pipeline-pill pipeline-pill--link" data-i18n="pipe_actions">↗ View Actions</a>
+            </div>
+          </article>
+
+          <!-- Compact Architecture Flow Diagram -->
+          <article class="bento-card bento-span-12 arch-card">
+            <div class="bento-top">
+              <span class="bento-tag" data-i18n="arch_tag">Architecture Flow</span>
+              <span class="bento-pill tabular" data-i18n="arch_pill">1s sample loop</span>
+            </div>
+            <div class="arch-flow" role="img" aria-label="Architecture diagram showing Compose UI communicating through JNI Bridge to Rust Core reading hardware procfs and sysfs nodes">
+              <div class="arch-node">
+                <span class="arch-step tabular">01</span>
+                <strong>Compose UI</strong>
+                <span data-i18n="arch_ui_sub">Kotlin · 1s reactive state · 8 themes</span>
+              </div>
+
+              <div class="arch-connector" aria-hidden="true">
+                <svg viewBox="0 0 80 24" preserveAspectRatio="none">
+                  <line x1="2" y1="12" x2="78" y2="12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <path d="M10 7l-6 5 6 5M70 7l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle class="arch-signal-dot" cx="12" cy="12" r="3"/>
+                </svg>
+                <span class="arch-conn-label">8/8 JNI</span>
+              </div>
+
+              <div class="arch-node arch-node--bridge">
+                <span class="arch-step tabular">02</span>
+                <strong>JNI Bridge</strong>
+                <span data-i18n="arch_jni_sub">Handle registry · OnceLock + Mutex</span>
+              </div>
+
+              <div class="arch-connector" aria-hidden="true">
+                <svg viewBox="0 0 80 24" preserveAspectRatio="none">
+                  <line x1="2" y1="12" x2="78" y2="12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <path d="M10 7l-6 5 6 5M70 7l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle class="arch-signal-dot arch-signal-dot--delayed" cx="12" cy="12" r="3"/>
+                </svg>
+                <span class="arch-conn-label">FFI</span>
+              </div>
+
+              <div class="arch-node arch-node--rust">
+                <span class="arch-step tabular">03</span>
+                <strong>Rust Core</strong>
+                <span data-i18n="arch_rust_sub">~368 KB .so · 0 unsafe · Ring buffers</span>
+              </div>
+
+              <div class="arch-connector" aria-hidden="true">
+                <svg viewBox="0 0 80 24" preserveAspectRatio="none">
+                  <line x1="2" y1="12" x2="78" y2="12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <path d="M10 7l-6 5 6 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle class="arch-signal-dot arch-signal-dot--slow" cx="12" cy="12" r="3"/>
+                </svg>
+                <span class="arch-conn-label">read</span>
+              </div>
+
+              <div class="arch-node">
+                <span class="arch-step tabular">04</span>
+                <strong>Linux / Android</strong>
+                <span data-i18n="arch_sys_sub">/proc/meminfo · cpufreq · Battery API</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & SHA-256 Verification Section -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="download-card">
+          <div class="download-left">
+            <div class="download-badges">
+              <span class="bento-tag bento-tag--accent" data-i18n="dl_badge">Latest Release</span>
+              <span class="bento-pill tabular js-version-tag" id="dl-version-tag">v1.0.0</span>
+              <span class="bento-pill tabular">arm64-v8a</span>
+            </div>
+
+            <h2 class="download-title" data-i18n="dl_title">Install VoltPulse &amp; verify every byte.</h2>
+            <p class="download-desc" data-i18n="dl_desc">Signed standalone APK direct from GitHub Releases. Compare the SHA-256 digest below before installing.</p>
+
+            <dl class="dl-meta">
+              <div>
+                <dt data-i18n="dl_meta_file">Artifact</dt>
+                <dd class="mono tabular" id="dl-filename">VoltPulse v1.0.0 APK (arm64-v8a)</dd>
+              </div>
+              <div>
+                <dt data-i18n="dl_meta_size">File Size</dt>
+                <dd class="tabular" id="dl-size">1.33 MB</dd>
+              </div>
+              <div>
+                <dt data-i18n="dl_meta_req">Compatibility</dt>
+                <dd data-i18n="dl_meta_req_val">Android 8.0–16 · 16 KB aligned</dd>
+              </div>
+            </dl>
+
+            <div class="download-actions">
+              <a href="https://github.com/S-mazo/VoltPulse/releases/latest" class="btn btn-primary js-apk-link" id="dl-primary-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12"></path>
+                  <path d="m7 10 5 5 5-5"></path>
+                  <path d="M5 21h14"></path>
+                </svg>
+                <span data-i18n="dl_btn_apk">Download APK</span>
+              </a>
+
+              <a href="https://github.com/S-mazo/VoltPulse/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="dl-sha-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>SHA256SUMS.txt</span>
+              </a>
+            </div>
+            <p class="dl-release-status" id="dl-release-status" aria-live="polite"></p>
+          </div>
+
+          <div class="download-right">
+            <div class="verify-block">
+              <div class="verify-head">
+                <span class="verify-label">SHA-256 Digest</span>
+                <button type="button" class="copy-btn" data-copy-target="sha256-digest" aria-label="Copy SHA-256 digest">
+                  <svg class="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 5 5L20 7"/>
+                  </svg>
+                  <span data-i18n="copy">Copy</span>
+                </button>
+              </div>
+              <code class="verify-code verify-code--wrap" id="sha256-digest">8b02427951ca5efddb1f6d961391bde912f110d8f33832c0196998a1c65d43a7</code>
+            </div>
+
+            <div class="verify-block">
+              <div class="verify-head">
+                <span class="verify-label">PowerShell</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-powershell" aria-label="Copy PowerShell verification command">
+                  <svg class="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 5 5L20 7"/>
+                  </svg>
+                  <span data-i18n="copy">Copy</span>
+                </button>
+              </div>
+              <code class="verify-code" id="cmd-powershell">Get-FileHash .\VoltPulse*.apk -Algorithm SHA256</code>
+            </div>
+
+            <div class="verify-block">
+              <div class="verify-head">
+                <span class="verify-label">Bash / macOS / Linux</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-bash" aria-label="Copy Bash verification command">
+                  <svg class="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 5 5L20 7"/>
+                  </svg>
+                  <span data-i18n="copy">Copy</span>
+                </button>
+              </div>
+              <code class="verify-code" id="cmd-bash">sha256sum VoltPulse*.apk</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer (with bottom-left clearance for #crow-overlay) -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand-col">
+        <a href="#top" class="brand footer-brand">
+          <span class="brand-wordmark">VoltPulse</span>
+          <span class="brand-dot" aria-hidden="true"></span>
+        </a>
+        <p class="footer-copy">© 2026 Samuel Mazo (@S-mazo)</p>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://github.com/S-mazo/VoltPulse" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/S-mazo/VoltPulse/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer_releases">Releases</a>
+        <a href="https://github.com/S-mazo/VoltPulse/actions" target="_blank" rel="noopener noreferrer" data-i18n="footer_ci">CI Status</a>
+        <a href="https://github.com/S-mazo/VoltPulse/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer_license">MIT License</a>
+        <a href="https://s-mazo.tech" target="_blank" rel="noopener noreferrer">s-mazo.tech</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-describedby="lightbox-caption" hidden>
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close screenshot viewer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous screenshot">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </button>
+
+      <div class="lightbox-content">
+        <img id="lightbox-img" src="assets/energy-superfast.png" alt="">
+        <div class="lightbox-caption-bar">
+          <div>
+            <strong id="lightbox-title">Energy · Super Fast</strong>
+            <p id="lightbox-caption">25.2 W radial ring, +5,720 mA, 4.40 V, dynamic cyan accent and live Watts trend.</p>
+          </div>
+          <span class="lightbox-counter tabular" id="lightbox-counter">1 / 4</span>
+        </div>
+      </div>
+
+      <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next screenshot">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- EXACT Crow SVG Overlay from s-mazo.tech -->
+  <a id="crow-overlay" href="https://github.com/S-mazo" target="_blank" rel="noopener noreferrer" aria-label="Samuel Mazo on GitHub (@S-mazo)" title="@S-mazo · GitHub">
+    <svg viewBox="0 0 1257.000000 1287.000000" aria-hidden="true">
+      <g transform="translate(0.000000,1287.000000) scale(0.100000,-0.100000)" stroke="none">
+        <path d="M6860 12853 c-111 -11 -263 -39 -395 -73 -800 -203 -1587 -821 -1936 -1520 -84 -169 -114 -276 -204 -725 -211 -1058 -388 -1654 -520 -1748 -22 -16 -168 -104 -325 -194 -1082 -628 -2107 -1332 -2865 -1967 -171 -144 -415 -358 -517 -455 l-88 -83 0 -3044 0 -3044 3884 0 3884 0 123 118 c370 354 688 804 983 1392 532 1062 866 2345 968 3715 16 223 16 934 0 1130 -72 859 -258 1452 -579 1848 -67 81 -142 151 -243 226 -157 115 -279 274 -349 455 -62 161 -76 237 -75 416 1 138 4 165 28 245 36 122 149 349 231 465 187 264 428 487 760 705 198 130 336 206 775 425 929 465 1639 867 1963 1113 114 86 222 198 175 182 -72 -25 -1231 -322 -1773 -454 -731 -178 -1893 -446 -1902 -438 -1 2 97 36 220 75 987 317 1999 566 3150 777 l338 61 -49 46 c-94 88 -261 148 -517 184 -182 26 -779 27 -1035 1 -623 -63 -1131 -157 -1776 -328 l-190 -50 -170 76 c-558 254 -1039 407 -1447 460 -107 14 -424 19 -527 8z"/>
+      </g>
+    </svg>
+  </a>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

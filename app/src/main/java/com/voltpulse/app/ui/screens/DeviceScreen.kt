@@ -35,6 +35,7 @@ import com.voltpulse.app.ui.components.KeyValueRow
 import com.voltpulse.app.ui.components.SectionHeader
 import com.voltpulse.app.ui.components.StatTile
 import com.voltpulse.app.ui.components.VoltCard
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
 import com.voltpulse.app.ui.theme.VoltIcons
 import com.voltpulse.app.ui.util.formatDuration
@@ -51,6 +52,7 @@ fun DeviceScreen(
 ) {
     val style = LocalVoltStyle.current
     val colors = style.colors
+    val strings = LocalVoltStrings.current
     val engineTint = if (deviceInfo.isRustActive) colors.good else colors.warn
 
     LazyColumn(
@@ -92,7 +94,7 @@ fun DeviceScreen(
                         }
                         Column {
                             Text(
-                                text = "Rust Core Engine",
+                                text = strings.rustEngineTitle,
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
@@ -100,7 +102,7 @@ fun DeviceScreen(
                                 ),
                             )
                             Text(
-                                text = deviceInfo.rustEngineVersion.ifBlank { "Versión no disponible" },
+                                text = deviceInfo.rustEngineVersion.ifBlank { strings.rustVersionUnavailable },
                                 style = tabularStyle(
                                     TextStyle(
                                         fontSize = 12.sp,
@@ -127,7 +129,7 @@ fun DeviceScreen(
                                 .background(engineTint),
                         )
                         Text(
-                            text = if (deviceInfo.isRustActive) "Activo" else "Fallback JVM",
+                            text = if (deviceInfo.isRustActive) strings.rustStatusActive else strings.rustStatusFallback,
                             style = TextStyle(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -142,7 +144,7 @@ fun DeviceScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Motor nativo encargado del muestreo de baja latencia sobre /proc/meminfo, /proc/uptime y cpufreq con enlace JNI aarch64 (16KB aligned).",
+                    text = strings.rustEngineDesc,
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
@@ -162,7 +164,7 @@ fun DeviceScreen(
         item(key = "hardware_os") {
             VoltCard {
                 SectionHeader(
-                    title = "Hardware y SO",
+                    title = strings.hardwareTitle,
                     trailing = {
                         Icon(
                             imageVector = VoltIcons.Device,
@@ -174,21 +176,21 @@ fun DeviceScreen(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                KeyValueRow(label = "Fabricante", value = deviceInfo.manufacturer.ifBlank { "—" }, tabular = false)
-                KeyValueRow(label = "Modelo", value = deviceInfo.model.ifBlank { "—" }, tabular = false)
-                KeyValueRow(label = "Código", value = deviceInfo.deviceCode.ifBlank { "—" }, tabular = false)
-                KeyValueRow(label = "SoC / Plataforma", value = deviceInfo.socModel.ifBlank { "—" }, tabular = false)
-                KeyValueRow(label = "Arquitectura ABI", value = deviceInfo.abi.ifBlank { "—" }, tabular = false)
+                KeyValueRow(label = strings.hwManufacturer, value = deviceInfo.manufacturer.ifBlank { "—" }, tabular = false)
+                KeyValueRow(label = strings.hwModel, value = deviceInfo.model.ifBlank { "—" }, tabular = false)
+                KeyValueRow(label = strings.hwCode, value = deviceInfo.deviceCode.ifBlank { "—" }, tabular = false)
+                KeyValueRow(label = strings.hwSoc, value = deviceInfo.socModel.ifBlank { "—" }, tabular = false)
+                KeyValueRow(label = strings.hwAbi, value = deviceInfo.abi.ifBlank { "—" }, tabular = false)
                 HairlineDivider()
                 KeyValueRow(
-                    label = "Android",
+                    label = strings.hwAndroid,
                     value = if (deviceInfo.androidVersion.isNotBlank()) {
                         "${deviceInfo.androidVersion} (API ${deviceInfo.sdkInt})"
                     } else "API ${deviceInfo.sdkInt}",
                 )
-                KeyValueRow(label = "Kernel", value = deviceInfo.kernelVersion.ifBlank { "—" }, tabular = false)
+                KeyValueRow(label = strings.hwKernel, value = deviceInfo.kernelVersion.ifBlank { "—" }, tabular = false)
                 KeyValueRow(
-                    label = "Tiempo encendido",
+                    label = strings.hwUptime,
                     value = formatDuration(snapshot.uptimeSeconds),
                     valueColor = colors.accent,
                 )
@@ -198,9 +200,10 @@ fun DeviceScreen(
         // Battery technical card
         item(key = "battery_tech") {
             val power = snapshot.power
+            val localizedHealth = strings.localizeBatteryHealth(power.batteryHealthLabel)
             VoltCard {
                 SectionHeader(
-                    title = "Batería técnica",
+                    title = strings.batteryTechTitle,
                     trailing = {
                         Icon(
                             imageVector = VoltIcons.Battery,
@@ -217,13 +220,13 @@ fun DeviceScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     StatTile(
-                        label = "Diseño",
+                        label = strings.batteryDesign,
                         value = if (power.designCapacityMah > 0.0) "${power.designCapacityMah.roundToInt()} mAh" else "—",
                         modifier = Modifier.weight(1f),
                     )
                     StatTile(
-                        label = "Estimada",
-                        value = if (power.estimatedCapacityMah > 0.0) "${power.estimatedCapacityMah.roundToInt()} mAh" else "Calculando…",
+                        label = strings.batteryEstimated,
+                        value = if (power.estimatedCapacityMah > 0.0) "${power.estimatedCapacityMah.roundToInt()} mAh" else strings.batteryCalculating,
                         accent = if (power.estimatedCapacityMah > 0.0) colors.accent else null,
                         modifier = Modifier.weight(1f),
                     )
@@ -234,19 +237,19 @@ fun DeviceScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 KeyValueRow(
-                    label = "Salud",
+                    label = strings.batteryHealth,
                     value = if (power.healthPercent >= 0) {
-                        "${power.batteryHealthLabel} (${power.healthPercent}%)"
-                    } else power.batteryHealthLabel,
+                        "$localizedHealth (${power.healthPercent}%)"
+                    } else localizedHealth,
                     valueColor = if (power.healthPercent in 0..79) colors.warn else colors.good,
                 )
-                KeyValueRow(label = "Tecnología", value = power.technology.ifBlank { "—" }, tabular = false)
+                KeyValueRow(label = strings.batteryTech, value = power.technology.ifBlank { "—" }, tabular = false)
                 KeyValueRow(
-                    label = "Ciclos registrados",
-                    value = if (power.cycleCount >= 0) "${power.cycleCount}" else "No reportado",
+                    label = strings.batteryCycles,
+                    value = if (power.cycleCount >= 0) "${power.cycleCount}" else strings.batteryNotReported,
                 )
-                KeyValueRow(label = "Voltaje actual", value = formatVoltage(power.voltageVolts))
-                KeyValueRow(label = "Polaridad activa", value = prefs.polarityMode.labelEs, tabular = false)
+                KeyValueRow(label = strings.batteryCurrentVoltage, value = formatVoltage(power.voltageVolts))
+                KeyValueRow(label = strings.batteryActivePolarity, value = strings.polarityMode(prefs.polarityMode), tabular = false)
             }
         }
     }

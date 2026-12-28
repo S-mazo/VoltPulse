@@ -49,11 +49,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.voltpulse.app.model.AppLanguage
 import com.voltpulse.app.model.CardStyle
 import com.voltpulse.app.model.ChartStyle
 import com.voltpulse.app.model.CornerStyle
@@ -72,6 +74,7 @@ import com.voltpulse.app.ui.components.InfoPill
 import com.voltpulse.app.ui.components.SectionHeader
 import com.voltpulse.app.ui.components.SparklineChart
 import com.voltpulse.app.ui.components.VoltCard
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
 import com.voltpulse.app.ui.theme.VoltIcons
 import com.voltpulse.app.ui.theme.hsvToColor
@@ -97,11 +100,13 @@ fun CustomizeScreen(
     onUpdatePreferences: ((UserPreferences) -> UserPreferences) -> Unit,
     onToggleModuleVisibility: (DashboardModule) -> Unit,
     onMoveModule: (DashboardModule, Int) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onResetPreferences: () -> Unit,
     onSyncNotification: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val style = LocalVoltStyle.current
+    val strings = LocalVoltStrings.current
     val colors = style.colors
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -142,8 +147,8 @@ fun CustomizeScreen(
             }
             VoltCard {
                 SectionHeader(
-                    title = "Vista previa en vivo",
-                    trailing = { InfoPill(text = prefs.cardStyle.labelEs, color = colors.accent) },
+                    title = strings.customizeLivePreview,
+                    trailing = { InfoPill(text = strings.cardStyle(prefs.cardStyle), color = colors.accent) },
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
@@ -185,12 +190,47 @@ fun CustomizeScreen(
             }
         }
 
-        // 2. Temas & Apariencia
+        // 2. Idioma / Language
+        item(key = "language_section") {
+            VoltCard {
+                SectionHeader(
+                    title = strings.customizeLanguageTitle,
+                    subtitle = strings.customizeLanguageSubtitle,
+                    trailing = {
+                        Icon(
+                            imageVector = VoltIcons.Globe,
+                            contentDescription = null,
+                            tint = colors.accent,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AppLanguage.entries.forEach { lang ->
+                        LanguageChipButton(
+                            language = lang,
+                            selected = prefs.language == lang,
+                            onClick = {
+                                tickHaptic()
+                                onSelectLanguage(lang)
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+
+        // 3. Temas & Apariencia
         item(key = "themes_section") {
             VoltCard {
                 SectionHeader(
-                    title = "Temas y apariencia",
-                    subtitle = "8 paletas calibradas para OLED y lectura diurna",
+                    title = strings.customizeThemesTitle,
+                    subtitle = strings.customizeThemesSubtitle,
                     trailing = {
                         Icon(
                             imageVector = VoltIcons.Palette,
@@ -231,7 +271,7 @@ fun CustomizeScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = mode.labelEs,
+                                text = strings.appearanceMode(mode),
                                 style = TextStyle(
                                     fontSize = 13.sp,
                                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
@@ -246,7 +286,7 @@ fun CustomizeScreen(
 
                 if (prefs.appearanceMode == ThemeAppearanceMode.FOLLOW_SYSTEM) {
                     Text(
-                        text = "Paleta en modo oscuro del sistema",
+                        text = strings.customizeSystemDarkPalette,
                         style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary),
                     )
                     Spacer(modifier = Modifier.height(6.dp))
@@ -268,7 +308,7 @@ fun CustomizeScreen(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Paleta en modo claro del sistema",
+                        text = strings.customizeSystemLightPalette,
                         style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary),
                     )
                     Spacer(modifier = Modifier.height(6.dp))
@@ -325,15 +365,15 @@ fun CustomizeScreen(
             }
         }
 
-        // 3. Color de Acento
+        // 4. Color de Acento
         item(key = "accent_section") {
             VoltCard {
-                SectionHeader(title = "Color de acento")
+                SectionHeader(title = strings.customizeAccentTitle)
                 Spacer(modifier = Modifier.height(6.dp))
 
                 ToggleSettingRow(
-                    title = "Acento semántico dinámico",
-                    subtitle = "Cambia sutilmente con calor o carga ultrarrápida",
+                    title = strings.customizeDynamicAccentTitle,
+                    subtitle = strings.customizeDynamicAccentSubtitle,
                     checked = prefs.dynamicSemanticAccent,
                     enabled = !prefs.useCustomAccent,
                     onCheckedChange = { checked ->
@@ -343,8 +383,8 @@ fun CustomizeScreen(
                 )
                 HairlineDivider()
                 ToggleSettingRow(
-                    title = "Color personalizado",
-                    subtitle = "Define un tono propio sobre cualquier tema",
+                    title = strings.customizeCustomColorTitle,
+                    subtitle = strings.customizeCustomColorSubtitle,
                     checked = prefs.useCustomAccent,
                     onCheckedChange = { checked ->
                         tickHaptic()
@@ -394,7 +434,7 @@ fun CustomizeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(text = "Tono (Hue)", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary))
+                        Text(text = strings.customizeHueLabel, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary))
                         Text(
                             text = "${prefs.customAccentHue.roundToInt()}°",
                             style = tabularStyle(TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)),
@@ -414,7 +454,7 @@ fun CustomizeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(text = "Saturación", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary))
+                        Text(text = strings.customizeSaturationLabel, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary))
                         Text(
                             text = "${(prefs.customAccentSaturation * 100f).roundToInt()}%",
                             style = tabularStyle(TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)),
@@ -436,11 +476,11 @@ fun CustomizeScreen(
             }
         }
 
-        // 4. Estilo Visual
+        // 5. Estilo Visual
         item(key = "visual_style_section") {
             VoltCard {
                 SectionHeader(
-                    title = "Estilo visual",
+                    title = strings.customizeVisualStyleTitle,
                     trailing = {
                         Icon(
                             imageVector = VoltIcons.Sliders,
@@ -452,14 +492,14 @@ fun CustomizeScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                ChipGroupLabel("Tarjetas")
+                ChipGroupLabel(strings.customizeCards)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     CardStyle.entries.forEach { option ->
                         SelectableChip(
-                            label = option.labelEs,
+                            label = strings.cardStyle(option),
                             selected = prefs.cardStyle == option,
                             onClick = {
                                 tickHaptic()
@@ -470,14 +510,14 @@ fun CustomizeScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                ChipGroupLabel("Esquinas")
+                ChipGroupLabel(strings.customizeCorners)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     CornerStyle.entries.forEach { option ->
                         SelectableChip(
-                            label = option.labelEs,
+                            label = strings.cornerStyle(option),
                             selected = prefs.cornerStyle == option,
                             onClick = {
                                 tickHaptic()
@@ -488,14 +528,14 @@ fun CustomizeScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                ChipGroupLabel("Medidor principal")
+                ChipGroupLabel(strings.customizeHeroGauge)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     HeroGaugeStyle.entries.forEach { option ->
                         SelectableChip(
-                            label = option.labelEs,
+                            label = strings.heroGaugeStyle(option),
                             selected = prefs.heroGaugeStyle == option,
                             onClick = {
                                 tickHaptic()
@@ -506,14 +546,14 @@ fun CustomizeScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                ChipGroupLabel("Gráficas")
+                ChipGroupLabel(strings.customizeCharts)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     ChartStyle.entries.forEach { option ->
                         SelectableChip(
-                            label = option.labelEs,
+                            label = strings.chartStyle(option),
                             selected = prefs.chartStyle == option,
                             onClick = {
                                 tickHaptic()
@@ -524,14 +564,14 @@ fun CustomizeScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                ChipGroupLabel("Densidad")
+                ChipGroupLabel(strings.customizeDensity)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     UiDensity.entries.forEach { option ->
                         SelectableChip(
-                            label = option.labelEs,
+                            label = strings.density(option),
                             selected = prefs.density == option,
                             onClick = {
                                 tickHaptic()
@@ -543,16 +583,16 @@ fun CustomizeScreen(
             }
         }
 
-        // 5. Módulos del Dashboard
+        // 6. Módulos del Dashboard
         item(key = "modules_section") {
             VoltCard {
                 SectionHeader(
-                    title = "Módulos del dashboard",
-                    subtitle = "Oculta o reordena tarjetas en vivo",
+                    title = strings.customizeModulesTitle,
+                    subtitle = strings.customizeModulesSubtitle,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
-                ChipGroupLabel("Energía")
+                ChipGroupLabel(strings.customizeGroupEnergy)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val energyList = prefs.energyModuleOrder.distinct()
                     energyList.forEachIndexed { idx, module ->
@@ -578,7 +618,7 @@ fun CustomizeScreen(
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
-                ChipGroupLabel("Sistema")
+                ChipGroupLabel(strings.customizeGroupSystem)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val systemList = prefs.systemModuleOrder.distinct()
                     systemList.forEachIndexed { idx, module ->
@@ -605,10 +645,10 @@ fun CustomizeScreen(
             }
         }
 
-        // 6. Telemetría y Sensores
+        // 7. Telemetría y Sensores
         item(key = "telemetry_section") {
             VoltCard {
-                SectionHeader(title = "Telemetría y sensores")
+                SectionHeader(title = strings.customizeTelemetryTitle)
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Units row
@@ -617,7 +657,7 @@ fun CustomizeScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        ChipGroupLabel("Temperatura")
+                        ChipGroupLabel(strings.customizeTempUnit)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             TempUnit.entries.forEach { unit ->
                                 SelectableChip(
@@ -632,7 +672,7 @@ fun CustomizeScreen(
                         }
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        ChipGroupLabel("Corriente")
+                        ChipGroupLabel(strings.customizeCurrentUnit)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             CurrentUnit.entries.forEach { unit ->
                                 SelectableChip(
@@ -649,7 +689,7 @@ fun CustomizeScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                ChipGroupLabel("Intervalo de muestreo")
+                ChipGroupLabel(strings.customizeSampleInterval)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -667,7 +707,7 @@ fun CustomizeScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                ChipGroupLabel("Meta de carga para ETA")
+                ChipGroupLabel(strings.customizeEtaTarget)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -690,7 +730,7 @@ fun CustomizeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "Alerta térmica",
+                        text = strings.customizeThermalAlert,
                         style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary),
                     )
                     Text(
@@ -713,14 +753,14 @@ fun CustomizeScreen(
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
-                ChipGroupLabel("Polaridad de corriente")
+                ChipGroupLabel(strings.customizePolarity)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     PolarityMode.entries.forEach { mode ->
                         SelectableChip(
-                            label = mode.labelEs,
+                            label = strings.polarityMode(mode),
                             selected = prefs.polarityMode == mode,
                             onClick = {
                                 tickHaptic()
@@ -731,14 +771,14 @@ fun CustomizeScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                ChipGroupLabel("Capacidad de diseño (mAh)")
+                ChipGroupLabel(strings.customizeDesignCapacity)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     capacityOverrides.forEach { cap ->
                         SelectableChip(
-                            label = if (cap == 0) "Auto" else String.format(Locale.US, "%,d", cap),
+                            label = if (cap == 0) strings.customizeAuto else String.format(Locale.US, "%,d", cap),
                             selected = prefs.designCapacityOverrideMah == cap,
                             onClick = {
                                 tickHaptic()
@@ -752,8 +792,8 @@ fun CustomizeScreen(
                 HairlineDivider()
 
                 ToggleSettingRow(
-                    title = "Notificación al cargar",
-                    subtitle = "Muestra Watts, ETA y temperatura en segundo plano",
+                    title = strings.customizeNotifTitle,
+                    subtitle = strings.customizeNotifSubtitle,
                     checked = prefs.chargingNotificationEnabled,
                     onCheckedChange = { enable ->
                         tickHaptic()
@@ -777,8 +817,8 @@ fun CustomizeScreen(
                 )
                 HairlineDivider()
                 ToggleSettingRow(
-                    title = "Vibración háptica",
-                    subtitle = "Respuesta táctil sutil en botones y navegación",
+                    title = strings.customizeHapticsTitle,
+                    subtitle = strings.customizeHapticsSubtitle,
                     checked = prefs.hapticsEnabled,
                     onCheckedChange = { checked ->
                         onUpdatePreferences { it.copy(hapticsEnabled = checked) }
@@ -786,8 +826,8 @@ fun CustomizeScreen(
                 )
                 HairlineDivider()
                 ToggleSettingRow(
-                    title = "Animaciones reducidas",
-                    subtitle = "Prioriza máxima respuesta y menor consumo GPU",
+                    title = strings.customizeReducedAnimTitle,
+                    subtitle = strings.customizeReducedAnimSubtitle,
                     checked = prefs.reducedAnimations,
                     onCheckedChange = { checked ->
                         tickHaptic()
@@ -818,7 +858,7 @@ fun CustomizeScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Restablecer personalización",
+                        text = strings.customizeResetButton,
                         style = TextStyle(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -826,6 +866,83 @@ fun CustomizeScreen(
                         ),
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageChipButton(
+    language: AppLanguage,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalVoltStyle.current.colors
+    val shape = RoundedCornerShape(13.dp)
+
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .background(if (selected) colors.accentSoft else colors.surfaceAlt)
+            .border(
+                width = if (selected) 1.5.dp else 1.dp,
+                color = if (selected) colors.accent.copy(alpha = 0.75f) else colors.border,
+                shape = shape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(7.dp))
+                .background(if (selected) colors.accent else colors.surface)
+                .border(
+                    width = if (selected) 0.dp else 0.75.dp,
+                    color = if (selected) Color.Transparent else colors.border,
+                    shape = RoundedCornerShape(7.dp),
+                )
+                .padding(horizontal = 6.dp, vertical = 3.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = language.code.uppercase(),
+                style = TextStyle(
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp,
+                    color = if (selected) colors.onAccent else colors.textSecondary,
+                ),
+            )
+        }
+        Text(
+            text = language.nativeName,
+            style = TextStyle(
+                fontSize = 13.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (selected) colors.accent else colors.textPrimary,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (selected) {
+            Box(
+                modifier = Modifier
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(colors.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = VoltIcons.Check,
+                    contentDescription = null,
+                    tint = colors.onAccent,
+                    modifier = Modifier.size(11.dp),
+                )
             }
         }
     }
@@ -966,6 +1083,7 @@ private fun ModuleOrderRow(
     onMoveDown: () -> Unit,
 ) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val shape = RoundedCornerShape(12.dp)
 
     Row(
@@ -987,12 +1105,12 @@ private fun ModuleOrderRow(
         ) {
             Icon(
                 imageVector = if (visible) VoltIcons.Eye else VoltIcons.EyeOff,
-                contentDescription = if (visible) "Ocultar" else "Mostrar",
+                contentDescription = if (visible) strings.customizeHideDesc else strings.customizeShowDesc,
                 tint = if (visible) colors.accent else colors.textTertiary,
                 modifier = Modifier.size(17.dp),
             )
             Text(
-                text = module.labelEs,
+                text = strings.dashboardModule(module),
                 style = TextStyle(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
@@ -1005,13 +1123,13 @@ private fun ModuleOrderRow(
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             IconActionChip(
                 icon = VoltIcons.ArrowUp,
-                contentDescription = "Subir",
+                contentDescription = strings.customizeMoveUpDesc,
                 enabled = canMoveUp,
                 onClick = onMoveUp,
             )
             IconActionChip(
                 icon = VoltIcons.ArrowDown,
-                contentDescription = "Bajar",
+                contentDescription = strings.customizeMoveDownDesc,
                 enabled = canMoveDown,
                 onClick = onMoveDown,
             )

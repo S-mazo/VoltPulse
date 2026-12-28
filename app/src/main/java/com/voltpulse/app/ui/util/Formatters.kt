@@ -1,6 +1,7 @@
 package com.voltpulse.app.ui.util
 
 import androidx.compose.ui.text.TextStyle
+import com.voltpulse.app.model.AppLanguage
 import com.voltpulse.app.model.CurrentUnit
 import com.voltpulse.app.model.TempUnit
 import java.util.Locale
@@ -60,9 +61,11 @@ fun formatEta(
     isCharging: Boolean,
     isFull: Boolean,
     targetPct: Int,
+    language: AppLanguage = AppLanguage.ENGLISH,
 ): String {
-    if (isFull) return "Carga completa"
-    if (etaSeconds <= 0L) return "Calculando…"
+    val isSpanish = language == AppLanguage.SPANISH
+    if (isFull) return if (isSpanish) "Carga completa" else "Fully charged"
+    if (etaSeconds <= 0L) return if (isSpanish) "Calculando…" else "Calculating…"
     val totalMinutes = ((etaSeconds + 30L) / 60L).coerceAtLeast(1L)
     val days = totalMinutes / 1440L
     val hours = (totalMinutes % 1440L) / 60L
@@ -73,9 +76,9 @@ fun formatEta(
         else -> String.format(Locale.US, "%d min", mins)
     }
     return if (isCharging) {
-        "~$timeText para $targetPct%"
+        if (isSpanish) "~$timeText para $targetPct%" else "~$timeText to $targetPct%"
     } else {
-        "~$timeText restantes"
+        if (isSpanish) "~$timeText restantes" else "~$timeText remaining"
     }
 }
 

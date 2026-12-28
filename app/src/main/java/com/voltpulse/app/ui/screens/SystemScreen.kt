@@ -31,6 +31,7 @@ import com.voltpulse.app.ui.components.SegmentedProgressBar
 import com.voltpulse.app.ui.components.SparklineChart
 import com.voltpulse.app.ui.components.StatTile
 import com.voltpulse.app.ui.components.VoltCard
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
 import com.voltpulse.app.ui.theme.VoltIcons
 import com.voltpulse.app.ui.util.formatBytesPerSec
@@ -48,6 +49,7 @@ fun SystemScreen(
     modifier: Modifier = Modifier,
 ) {
     val style = LocalVoltStyle.current
+    val strings = LocalVoltStrings.current
     val visibleModules = prefs.systemModuleOrder
         .distinct()
         .filter { it !in prefs.hiddenModules }
@@ -66,12 +68,12 @@ fun SystemScreen(
             item(key = "empty_system") {
                 VoltCard {
                     Text(
-                        text = "Todos los módulos de Sistema están ocultos.",
+                        text = strings.systemAllHiddenTitle,
                         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = style.colors.textSecondary),
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Actívalos desde la pestaña Temas → Módulos del dashboard.",
+                        text = strings.systemAllHiddenHint,
                         style = TextStyle(fontSize = 12.sp, color = style.colors.textTertiary),
                     )
                 }
@@ -94,11 +96,12 @@ fun SystemScreen(
 @Composable
 private fun CpuCard(snapshot: VoltSnapshot) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val cpu = snapshot.cpu
 
     VoltCard {
         SectionHeader(
-            title = "CPU y clústeres",
+            title = strings.cpuTitle,
             trailing = {
                 Icon(
                     imageVector = VoltIcons.Cpu,
@@ -118,12 +121,12 @@ private fun CpuCard(snapshot: VoltSnapshot) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatTile(
-                label = "Frec. promedio",
+                label = strings.cpuAvgFreq,
                 value = formatFreqMhz(cpu.avgFreqMhz),
                 modifier = Modifier.weight(1f),
             )
             StatTile(
-                label = "Frec. máxima",
+                label = strings.cpuMaxFreq,
                 value = formatFreqMhz(cpu.maxFreqMhz),
                 modifier = Modifier.weight(1f),
             )
@@ -146,6 +149,7 @@ private fun CpuCard(snapshot: VoltSnapshot) {
 @Composable
 private fun RamZramCard(snapshot: VoltSnapshot) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val ram = snapshot.ram
     val usedFraction = (ram.usedPercent / 100f).coerceIn(0f, 1f)
     val cachedFraction = if (ram.totalMb > 0.0) {
@@ -157,7 +161,7 @@ private fun RamZramCard(snapshot: VoltSnapshot) {
 
     VoltCard {
         SectionHeader(
-            title = "RAM y ZRAM",
+            title = strings.ramTitle,
             trailing = {
                 Icon(
                     imageVector = VoltIcons.Memory,
@@ -212,8 +216,8 @@ private fun RamZramCard(snapshot: VoltSnapshot) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            StatTile(label = "Disponible", value = formatMbToGb(ram.availableMb), modifier = Modifier.weight(1f))
-            StatTile(label = "Caché", value = formatMbToGb(ram.cachedMb), modifier = Modifier.weight(1f))
+            StatTile(label = strings.ramAvailable, value = formatMbToGb(ram.availableMb), modifier = Modifier.weight(1f))
+            StatTile(label = strings.ramCached, value = formatMbToGb(ram.cachedMb), modifier = Modifier.weight(1f))
         }
 
         if (snapshot.history.ramPct.size >= 2) {
@@ -236,7 +240,7 @@ private fun RamZramCard(snapshot: VoltSnapshot) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "ZRAM / Swap",
+                    text = strings.ramZramSwap,
                     style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary),
                 )
                 Text(
@@ -258,12 +262,13 @@ private fun RamZramCard(snapshot: VoltSnapshot) {
 @Composable
 private fun StorageCard(snapshot: VoltSnapshot) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val storage = snapshot.storage
     val pct = (storage.usedPercent / 100f).coerceIn(0f, 1f)
 
     VoltCard {
         SectionHeader(
-            title = "Almacenamiento interno",
+            title = strings.storageTitle,
             trailing = {
                 Icon(
                     imageVector = VoltIcons.HardDrive,
@@ -310,7 +315,7 @@ private fun StorageCard(snapshot: VoltSnapshot) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         KeyValueRow(
-            label = "Espacio libre",
+            label = strings.storageFree,
             value = String.format(Locale.US, "%.1f GB", storage.freeGb),
             valueColor = colors.good,
         )
@@ -320,16 +325,19 @@ private fun StorageCard(snapshot: VoltSnapshot) {
 @Composable
 private fun NetworkCard(snapshot: VoltSnapshot) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val net = snapshot.network
     val band = formatWifiBand(net.wifiFrequencyMhz)
+    val transportText = strings.localizeTransport(net.transportLabel)
+    val isDisconnected = strings.isDisconnectedTransport(net.transportLabel)
 
     VoltCard {
         SectionHeader(
-            title = "Red y Wi-Fi",
+            title = strings.networkTitle,
             trailing = {
                 InfoPill(
-                    text = net.transportLabel.ifBlank { "Sin conexión" },
-                    color = if (net.transportLabel.contains("Sin", ignoreCase = true)) null else colors.accent,
+                    text = transportText,
+                    color = if (isDisconnected) null else colors.accent,
                 )
             },
         )
@@ -340,13 +348,13 @@ private fun NetworkCard(snapshot: VoltSnapshot) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatTile(
-                label = "↓ Bajada",
+                label = strings.networkDownload,
                 value = formatBytesPerSec(net.rxBytesPerSec),
                 accent = colors.good,
                 modifier = Modifier.weight(1f),
             )
             StatTile(
-                label = "↑ Subida",
+                label = strings.networkUpload,
                 value = formatBytesPerSec(net.txBytesPerSec),
                 accent = colors.accent,
                 modifier = Modifier.weight(1f),
@@ -358,10 +366,10 @@ private fun NetworkCard(snapshot: VoltSnapshot) {
         Spacer(modifier = Modifier.height(6.dp))
 
         if (net.wifiLinkSpeedMbps > 0) {
-            KeyValueRow(label = "Velocidad de enlace", value = "${net.wifiLinkSpeedMbps} Mbps")
+            KeyValueRow(label = strings.networkLinkSpeed, value = "${net.wifiLinkSpeedMbps} Mbps")
         }
         if (band != null) {
-            KeyValueRow(label = "Banda Wi-Fi", value = "$band (${net.wifiFrequencyMhz} MHz)")
+            KeyValueRow(label = strings.networkWifiBand, value = "$band (${net.wifiFrequencyMhz} MHz)")
         }
         if (net.wifiRssiDbm != 0) {
             val rssiColor = when {
@@ -369,11 +377,11 @@ private fun NetworkCard(snapshot: VoltSnapshot) {
                 net.wifiRssiDbm >= -75 -> colors.warn
                 else -> colors.danger
             }
-            KeyValueRow(label = "Intensidad RSSI", value = "${net.wifiRssiDbm} dBm", valueColor = rssiColor)
+            KeyValueRow(label = strings.networkRssi, value = "${net.wifiRssiDbm} dBm", valueColor = rssiColor)
         }
         KeyValueRow(
-            label = "Conexión medida",
-            value = if (net.isMetered) "Sí (datos limitados)" else "No",
+            label = strings.networkMetered,
+            value = if (net.isMetered) strings.networkMeteredYes else strings.networkNo,
         )
     }
 }
@@ -381,6 +389,7 @@ private fun NetworkCard(snapshot: VoltSnapshot) {
 @Composable
 private fun DisplayCard(snapshot: VoltSnapshot) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val display = snapshot.display
     val hzText = "${display.refreshRateHz.roundToInt()} Hz"
     val resolution = if (display.widthPx > 0 && display.heightPx > 0) {
@@ -389,19 +398,19 @@ private fun DisplayCard(snapshot: VoltSnapshot) {
 
     VoltCard {
         SectionHeader(
-            title = "Pantalla y frecuencia",
+            title = strings.displayTitle,
             trailing = {
                 InfoPill(text = hzText, color = colors.accent)
             },
         )
         Spacer(modifier = Modifier.height(10.dp))
 
-        KeyValueRow(label = "Resolución", value = resolution)
-        KeyValueRow(label = "Tasa de refresco", value = String.format(Locale.US, "%.1f Hz", display.refreshRateHz))
-        KeyValueRow(label = "Densidad", value = if (display.densityDpi > 0) "${display.densityDpi} dpi" else "—")
+        KeyValueRow(label = strings.displayResolution, value = resolution)
+        KeyValueRow(label = strings.displayRefreshRate, value = String.format(Locale.US, "%.1f Hz", display.refreshRateHz))
+        KeyValueRow(label = strings.displayDensity, value = if (display.densityDpi > 0) "${display.densityDpi} dpi" else "—")
         KeyValueRow(
-            label = "Brillo actual",
-            value = if (display.brightnessPct >= 0) "${display.brightnessPct}%" else "Automático / N/D",
+            label = strings.displayBrightness,
+            value = if (display.brightnessPct >= 0) "${display.brightnessPct}%" else strings.displayBrightnessAuto,
         )
         if (display.brightnessPct >= 0) {
             Spacer(modifier = Modifier.height(8.dp))

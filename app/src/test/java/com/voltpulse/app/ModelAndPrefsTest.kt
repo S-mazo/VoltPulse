@@ -1,16 +1,29 @@
 package com.voltpulse.app
 
 import com.voltpulse.app.data.PreferencesRepository
+import com.voltpulse.app.model.AppLanguage
+import com.voltpulse.app.model.CardStyle
 import com.voltpulse.app.model.ChargeTier
+import com.voltpulse.app.model.ChartStyle
+import com.voltpulse.app.model.CornerStyle
 import com.voltpulse.app.model.CpuCoreInfo
+import com.voltpulse.app.model.CpuSource
 import com.voltpulse.app.model.DashboardModule
+import com.voltpulse.app.model.HeroGaugeStyle
 import com.voltpulse.app.model.PlugSource
+import com.voltpulse.app.model.PolarityMode
 import com.voltpulse.app.model.RamMetrics
 import com.voltpulse.app.model.StorageMetrics
+import com.voltpulse.app.model.ThemeAppearanceMode
 import com.voltpulse.app.model.ThemePreset
 import com.voltpulse.app.model.ThermalLevel
+import com.voltpulse.app.model.UiDensity
+import com.voltpulse.app.model.UserPreferences
 import com.voltpulse.app.nativebridge.NativeTelemetryBridge.SnapshotIdx
+import com.voltpulse.app.ui.theme.stringsFor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -161,5 +174,120 @@ class ModelAndPrefsTest {
         assertEquals(SnapshotIdx.SNAPSHOT_SIZE, indices.size)
         assertEquals((0..31).toList(), indices)
         assertTrue(indices.distinct().size == 32)
+    }
+
+    @Test
+    fun appLanguageFromCodeResolvesAndFallsBackToEnglish() {
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromCode("es"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromCode("ES"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromCode("en"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromCode(null))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromCode("fr"))
+    }
+
+    @Test
+    fun userPreferencesDefaultHasSelectedLanguageFalse() {
+        val defaults = UserPreferences()
+        assertFalse(defaults.hasSelectedLanguage)
+    }
+
+    @Test
+    fun stringsForEnglishAndSpanishCoverCoreStringsAndAllEnumMaps() {
+        val en = stringsFor(AppLanguage.ENGLISH)
+        val es = stringsFor(AppLanguage.SPANISH)
+
+        assertNotEquals(en.tabEnergy, es.tabEnergy)
+        assertNotEquals(en.tabSystem, es.tabSystem)
+        assertNotEquals(en.tabDevice, es.tabDevice)
+        assertNotEquals(en.tabThemes, es.tabThemes)
+
+        for (strings in listOf(en, es)) {
+            val coreStrings = listOf(
+                strings.tabEnergy,
+                strings.tabSystem,
+                strings.tabDevice,
+                strings.tabThemes,
+                strings.badgeLive,
+                strings.badgePaused,
+                strings.onboardingTitleEn,
+                strings.onboardingTitleEs,
+                strings.onboardingSubtitle,
+                strings.onboardingContinue,
+                strings.labelCurrent,
+                strings.labelVoltage,
+                strings.labelTemp,
+                strings.labelBattery,
+                strings.energyTrendTitle,
+                strings.thermalTitle,
+                strings.chargerTitle,
+                strings.sessionTitle,
+                strings.cpuTitle,
+                strings.ramTitle,
+                strings.storageTitle,
+                strings.networkTitle,
+                strings.networkDisconnected,
+                strings.displayTitle,
+                strings.rustEngineTitle,
+                strings.hardwareTitle,
+                strings.batteryTechTitle,
+                strings.customizeLanguageTitle,
+                strings.customizeThemesTitle,
+                strings.customizeResetButton,
+            )
+            assertTrue(coreStrings.all { it.isNotBlank() })
+
+            assertEnumMapComplete(ChargeTier.entries, strings.chargeTierLabels)
+            assertEnumMapComplete(PlugSource.entries, strings.plugSourceLabels)
+            assertEnumMapComplete(ThermalLevel.entries, strings.thermalLevelLabels)
+            assertEnumMapComplete(CpuSource.entries, strings.cpuSourceLabels)
+            assertEnumMapComplete(ThemeAppearanceMode.entries, strings.appearanceModeLabels)
+            assertEnumMapComplete(CardStyle.entries, strings.cardStyleLabels)
+            assertEnumMapComplete(CornerStyle.entries, strings.cornerStyleLabels)
+            assertEnumMapComplete(HeroGaugeStyle.entries, strings.heroGaugeStyleLabels)
+            assertEnumMapComplete(ChartStyle.entries, strings.chartStyleLabels)
+            assertEnumMapComplete(UiDensity.entries, strings.densityLabels)
+            assertEnumMapComplete(PolarityMode.entries, strings.polarityModeLabels)
+            assertEnumMapComplete(DashboardModule.entries, strings.dashboardModuleLabels)
+        }
+    }
+
+    @Test
+    fun localizeBatteryHealthAndTransportWorkForBothLanguages() {
+        val en = stringsFor(AppLanguage.ENGLISH)
+        val es = stringsFor(AppLanguage.SPANISH)
+
+        assertEquals("Good", en.localizeBatteryHealth("Buena"))
+        assertEquals("Buena", es.localizeBatteryHealth("Good"))
+        assertEquals("Overheated", en.localizeBatteryHealth("Sobrecalentada"))
+        assertEquals("Sobrecalentada", es.localizeBatteryHealth("overheat"))
+        assertEquals("Damaged", en.localizeBatteryHealth("Dañada"))
+        assertEquals("Dañada", es.localizeBatteryHealth("dead"))
+        assertEquals("Over voltage", en.localizeBatteryHealth("Sobretensión"))
+        assertEquals("Sobretensión", es.localizeBatteryHealth("over voltage"))
+        assertEquals("Cold", en.localizeBatteryHealth("Fría"))
+        assertEquals("Fría", es.localizeBatteryHealth("cold"))
+        assertEquals("Unknown", en.localizeBatteryHealth("Desconocida"))
+        assertEquals("Desconocida", es.localizeBatteryHealth(""))
+        assertEquals("CustomStatus", en.localizeBatteryHealth("CustomStatus"))
+
+        assertEquals("Disconnected", en.localizeTransport("Sin conexión"))
+        assertEquals("Sin conexión", es.localizeTransport("Disconnected"))
+        assertEquals("Sin conexión", es.localizeTransport(""))
+        assertEquals("Cellular", en.localizeTransport("Celular"))
+        assertEquals("Celular", es.localizeTransport("Cellular"))
+        assertEquals("Connected", en.localizeTransport("Conectado"))
+        assertEquals("Conectado", es.localizeTransport("Connected"))
+        assertEquals("Wi-Fi", en.localizeTransport("wifi"))
+        assertEquals("Ethernet", es.localizeTransport("ethernet"))
+        assertEquals("Bluetooth", es.localizeTransport("bluetooth"))
+        assertEquals("VPN", es.localizeTransport("vpn"))
+        assertEquals("Satellite", en.localizeTransport("Satellite"))
+    }
+
+    private fun <E : Enum<E>> assertEnumMapComplete(entries: List<E>, map: Map<E, String>) {
+        assertEquals(entries.toSet(), map.keys)
+        for (entry in entries) {
+            assertTrue("Blank label for $entry", !map[entry].isNullOrBlank())
+        }
     }
 }

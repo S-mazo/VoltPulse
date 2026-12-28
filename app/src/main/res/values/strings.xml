@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VoltPulse</string>
-    <string name="notif_channel_charging_name">Monitor de carga</string>
-    <string name="notif_channel_charging_desc">Telemetría silenciosa de potencia, corriente, temperatura y ETA mientras carga</string>
+    <string name="notif_channel_charging_name">Charging monitor</string>
+    <string name="notif_channel_charging_desc">Silent telemetry for wattage, current, temperature and ETA while charging</string>
 </resources>

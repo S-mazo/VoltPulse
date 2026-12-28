@@ -1,5 +1,18 @@
 package com.voltpulse.app.model
 
+enum class AppLanguage(val code: String, val nativeName: String) {
+    ENGLISH("en", "English"),
+    SPANISH("es", "Español");
+
+    companion object {
+        fun fromCode(code: String?): AppLanguage = when (code?.lowercase()) {
+            "es" -> SPANISH
+            "en" -> ENGLISH
+            else -> ENGLISH
+        }
+    }
+}
+
 enum class ThemePreset(val id: String, val displayName: String, val isDark: Boolean) {
     OBSIDIAN_OLED("obsidian_oled", "Obsidian OLED", true),
     MIDNIGHT_SLATE("midnight_slate", "Midnight Slate", true),
@@ -114,4 +127,6 @@ data class UserPreferences(
     val chargingNotificationEnabled: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val reducedAnimations: Boolean = false,
+    val language: AppLanguage = AppLanguage.ENGLISH,
+    val hasSelectedLanguage: Boolean = false,
 )

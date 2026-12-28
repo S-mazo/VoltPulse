@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.voltpulse.app.model.CardStyle
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
 import com.voltpulse.app.ui.util.formatSampleInterval
 import com.voltpulse.app.ui.util.tabularStyle
@@ -268,6 +269,7 @@ fun LivePulseBadge(
 ) {
     val style = LocalVoltStyle.current
     val colors = style.colors
+    val strings = LocalVoltStrings.current
     val haptics = LocalHapticFeedback.current
     val dotColor = if (isPaused) colors.warn else colors.accent
 
@@ -315,7 +317,7 @@ fun LivePulseBadge(
                 .background(dotColor),
         )
         Text(
-            text = if (isPaused) "PAUSA" else "VIVO · ${formatSampleInterval(intervalMs)}",
+            text = if (isPaused) strings.badgePaused else "${strings.badgeLive} · ${formatSampleInterval(intervalMs)}",
             style = tabularStyle(
                 TextStyle(
                     fontSize = 11.sp,

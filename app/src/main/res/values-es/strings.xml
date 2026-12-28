@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_channel_charging_name">Monitor de carga</string>
+    <string name="notif_channel_charging_desc">Telemetría silenciosa de potencia, corriente, temperatura y ETA mientras carga</string>
+</resources>

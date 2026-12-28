@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.voltpulse.app.model.ChartStyle
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
 import com.voltpulse.app.ui.util.tabularStyle
 import kotlin.math.abs
@@ -53,6 +54,7 @@ fun SparklineChart(
 ) {
     val style = LocalVoltStyle.current
     val colors = style.colors
+    val strings = LocalVoltStrings.current
     val cleanValues = values.filter { !it.isNaN() && !it.isInfinite() }
 
     val latest = cleanValues.lastOrNull()?.toDouble() ?: 0.0
@@ -83,9 +85,9 @@ fun SparklineChart(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                ChartStatChip(label = "MIN", value = if (cleanValues.isEmpty()) "—" else formatValue(displayMin), color = colors.textSecondary)
-                ChartStatChip(label = "ACT", value = if (cleanValues.isEmpty()) "—" else formatValue(latest), color = color)
-                ChartStatChip(label = "MAX", value = if (cleanValues.isEmpty()) "—" else formatValue(displayMax), color = colors.textSecondary)
+                ChartStatChip(label = strings.chartStatMin, value = if (cleanValues.isEmpty()) "—" else formatValue(displayMin), color = colors.textSecondary)
+                ChartStatChip(label = strings.chartStatNow, value = if (cleanValues.isEmpty()) "—" else formatValue(latest), color = color)
+                ChartStatChip(label = strings.chartStatMax, value = if (cleanValues.isEmpty()) "—" else formatValue(displayMax), color = colors.textSecondary)
             }
             Spacer(modifier = Modifier.height(10.dp))
         }
@@ -108,7 +110,7 @@ fun SparklineChart(
                     )
                 }
                 Text(
-                    text = "Recolectando muestras…",
+                    text = strings.chartCollectingSamples,
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,

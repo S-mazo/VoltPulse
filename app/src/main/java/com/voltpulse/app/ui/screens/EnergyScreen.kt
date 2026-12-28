@@ -55,6 +55,7 @@ import com.voltpulse.app.ui.components.SparklineChart
 import com.voltpulse.app.ui.components.StatTile
 import com.voltpulse.app.ui.components.ThermalBadge
 import com.voltpulse.app.ui.components.VoltCard
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
 import com.voltpulse.app.ui.theme.VoltIcons
 import com.voltpulse.app.ui.util.formatCurrent
@@ -66,10 +67,10 @@ import com.voltpulse.app.ui.util.tabularStyle
 import java.util.Locale
 import kotlin.math.abs
 
-private enum class EnergyChartMetric(val label: String) {
-    WATTS("Watts"),
-    CURRENT("Corriente"),
-    TEMP("Temp"),
+private enum class EnergyChartMetric {
+    WATTS,
+    CURRENT,
+    TEMP,
 }
 
 @Composable
@@ -100,6 +101,7 @@ fun EnergyScreen(
                 tempUnit = prefs.tempUnit,
                 currentUnit = prefs.currentUnit,
                 etaTargetPct = prefs.etaTargetPercent,
+                language = prefs.language,
             )
         }
 
@@ -141,13 +143,14 @@ private fun PowerSparklineCard(
 ) {
     val style = LocalVoltStyle.current
     val colors = style.colors
+    val strings = LocalVoltStrings.current
     val haptics = LocalHapticFeedback.current
     var selected by rememberSaveable { mutableStateOf(EnergyChartMetric.WATTS) }
 
     VoltCard {
         SectionHeader(
-            title = "Tendencia en vivo",
-            subtitle = "Últimas muestras registradas",
+            title = strings.energyTrendTitle,
+            subtitle = strings.energyTrendSubtitle,
         )
         Spacer(modifier = Modifier.height(10.dp))
 
@@ -161,6 +164,11 @@ private fun PowerSparklineCard(
         ) {
             EnergyChartMetric.entries.forEach { metric ->
                 val isSelected = selected == metric
+                val metricLabel = when (metric) {
+                    EnergyChartMetric.WATTS -> strings.energyTabWatts
+                    EnergyChartMetric.CURRENT -> strings.energyTabCurrent
+                    EnergyChartMetric.TEMP -> strings.energyTabTemp
+                }
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -181,7 +189,7 @@ private fun PowerSparklineCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = metric.label,
+                        text = metricLabel,
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
@@ -230,6 +238,7 @@ private fun ThermalCard(
     alertThresholdC: Int,
 ) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val thermal = snapshot.thermal
     val tempC = if (thermal.batteryTempC > 0.0) thermal.batteryTempC else snapshot.power.temperatureC
     val tempTint = when {
@@ -240,7 +249,7 @@ private fun ThermalCard(
 
     VoltCard {
         SectionHeader(
-            title = "Térmica y Headroom",
+            title = strings.thermalTitle,
             trailing = {
                 ThermalBadge(
                     level = thermal.thermalLevel,
@@ -278,7 +287,7 @@ private fun ThermalCard(
                 )
             }
             Text(
-                text = "Alerta ${formatTemp(alertThresholdC.toDouble(), tempUnit)}",
+                text = "${strings.thermalAlertPrefix} ${formatTemp(alertThresholdC.toDouble(), tempUnit)}",
                 style = tabularStyle(
                     TextStyle(
                         fontSize = 11.sp,
@@ -308,7 +317,7 @@ private fun ThermalCard(
                         .background(colors.danger),
                 )
                 Text(
-                    text = "Temperatura por encima del umbral configurado. Reduce la carga o retira la funda.",
+                    text = strings.thermalOverheatBanner,
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
@@ -374,7 +383,7 @@ private fun ThermalCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Thermal Headroom",
+                text = strings.thermalHeadroomLabel,
                 style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textSecondary),
             )
             if (thermal.thermalHeadroom >= 0f) {
@@ -390,7 +399,7 @@ private fun ThermalCard(
                 )
             } else {
                 Text(
-                    text = "No reportado por el kernel",
+                    text = strings.thermalHeadroomUnavailable,
                     style = TextStyle(fontSize = 11.sp, color = colors.textTertiary),
                 )
             }
@@ -414,26 +423,28 @@ private fun ThermalCard(
 @Composable
 private fun ChargerSpecsCard(snapshot: VoltSnapshot) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val power = snapshot.power
+    val localizedHealth = strings.localizeBatteryHealth(power.batteryHealthLabel)
 
-    val negotiatedWatts = if (power.maxChargerWatts > 0.1) formatWatts(power.maxChargerWatts) else "No detectada"
+    val negotiatedWatts = if (power.maxChargerWatts > 0.1) formatWatts(power.maxChargerWatts) else strings.chargerNotDetected
     val negotiatedVA = if (power.maxChargerVoltageV > 0.0 && power.maxChargerCurrentA > 0.0) {
         String.format(Locale.US, "%.1f V / %.2f A", power.maxChargerVoltageV, power.maxChargerCurrentA)
     } else {
         "—"
     }
     val healthText = if (power.healthPercent >= 0) {
-        "${power.batteryHealthLabel} (${power.healthPercent}%)"
+        "$localizedHealth (${power.healthPercent}%)"
     } else {
-        power.batteryHealthLabel
+        localizedHealth
     }
 
     VoltCard {
         SectionHeader(
-            title = "Cargador y salud",
+            title = strings.chargerTitle,
             trailing = {
                 InfoPill(
-                    text = power.plugSource.labelEs,
+                    text = strings.plugSource(power.plugSource),
                     color = if (power.isCharging) colors.accent else null,
                 )
             },
@@ -445,16 +456,16 @@ private fun ChargerSpecsCard(snapshot: VoltSnapshot) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatTile(
-                label = "Capacidad neg.",
+                label = strings.chargerNegotiatedCap,
                 value = negotiatedWatts,
                 subtitle = negotiatedVA,
                 accent = if (power.maxChargerWatts > 0.1) colors.accent else null,
                 modifier = Modifier.weight(1f),
             )
             StatTile(
-                label = "Salud batería",
-                value = if (power.healthPercent >= 0) "${power.healthPercent}%" else power.batteryHealthLabel,
-                subtitle = if (power.healthPercent >= 0) power.batteryHealthLabel else power.technology,
+                label = strings.chargerBatteryHealth,
+                value = if (power.healthPercent >= 0) "${power.healthPercent}%" else localizedHealth,
+                subtitle = if (power.healthPercent >= 0) localizedHealth else power.technology,
                 accent = if (power.healthPercent in 0..79) colors.warn else colors.good,
                 modifier = Modifier.weight(1f),
             )
@@ -464,14 +475,14 @@ private fun ChargerSpecsCard(snapshot: VoltSnapshot) {
         HairlineDivider()
         Spacer(modifier = Modifier.height(6.dp))
 
-        KeyValueRow(label = "Perfil de carga", value = power.chargeTier.labelEs)
-        KeyValueRow(label = "Origen eléctrico", value = power.plugSource.labelEs)
-        KeyValueRow(label = "Voltaje actual", value = formatVoltage(power.voltageVolts))
-        KeyValueRow(label = "Estado de salud", value = healthText)
+        KeyValueRow(label = strings.chargerProfile, value = strings.chargeTier(power.chargeTier))
+        KeyValueRow(label = strings.chargerSource, value = strings.plugSource(power.plugSource))
+        KeyValueRow(label = strings.chargerCurrentVoltage, value = formatVoltage(power.voltageVolts))
+        KeyValueRow(label = strings.chargerHealthStatus, value = healthText)
         if (power.cycleCount >= 0) {
-            KeyValueRow(label = "Ciclos de carga", value = "${power.cycleCount}")
+            KeyValueRow(label = strings.chargerCycles, value = "${power.cycleCount}")
         }
-        KeyValueRow(label = "Química / tecnología", value = power.technology.ifBlank { "—" })
+        KeyValueRow(label = strings.chargerChemistry, value = power.technology.ifBlank { "—" })
     }
 }
 
@@ -483,6 +494,7 @@ private fun SessionSummaryCard(
 ) {
     val style = LocalVoltStyle.current
     val colors = style.colors
+    val strings = LocalVoltStrings.current
     val session = snapshot.session
     val haptics = LocalHapticFeedback.current
 
@@ -491,8 +503,8 @@ private fun SessionSummaryCard(
 
     VoltCard {
         SectionHeader(
-            title = "Sesión actual",
-            subtitle = "Duración ${formatDuration(session.durationSec)}",
+            title = strings.sessionTitle,
+            subtitle = "${strings.sessionDurationPrefix} ${formatDuration(session.durationSec)}",
             trailing = {
                 Row(
                     modifier = Modifier
@@ -511,12 +523,12 @@ private fun SessionSummaryCard(
                 ) {
                     Icon(
                         imageVector = VoltIcons.Refresh,
-                        contentDescription = "Reiniciar sesión",
+                        contentDescription = strings.sessionResetDesc,
                         tint = colors.textSecondary,
                         modifier = Modifier.size(13.dp),
                     )
                     Text(
-                        text = "Reiniciar",
+                        text = strings.sessionResetButton,
                         style = TextStyle(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -533,13 +545,13 @@ private fun SessionSummaryCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatTile(
-                label = "Pico",
+                label = strings.sessionPeak,
                 value = formatWatts(session.peakWatts),
                 accent = colors.accent,
                 modifier = Modifier.weight(1f),
             )
             StatTile(
-                label = "Promedio",
+                label = strings.sessionAverage,
                 value = formatWatts(session.avgWatts),
                 modifier = Modifier.weight(1f),
             )
@@ -550,13 +562,13 @@ private fun SessionSummaryCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StatTile(
-                label = "Temp máx",
+                label = strings.sessionMaxTemp,
                 value = formatTemp(session.maxTempC, tempUnit),
                 accent = if (session.maxTempC >= 42.0) colors.warn else null,
                 modifier = Modifier.weight(1f),
             )
             StatTile(
-                label = "Carga Δ",
+                label = strings.sessionDeltaCharge,
                 value = deltaText,
                 subtitle = formatDuration(session.durationSec),
                 modifier = Modifier.weight(1f),

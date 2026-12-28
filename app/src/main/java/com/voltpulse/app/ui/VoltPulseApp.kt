@@ -1,7 +1,11 @@
 package com.voltpulse.app.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,17 +49,27 @@ import com.voltpulse.app.ui.components.LivePulseBadge
 import com.voltpulse.app.ui.screens.CustomizeScreen
 import com.voltpulse.app.ui.screens.DeviceScreen
 import com.voltpulse.app.ui.screens.EnergyScreen
+import com.voltpulse.app.ui.screens.LanguageOnboardingOverlay
 import com.voltpulse.app.ui.screens.SystemScreen
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
 import com.voltpulse.app.ui.theme.VoltIcons
 import com.voltpulse.app.ui.theme.VoltPulseTheme
+import com.voltpulse.app.ui.theme.VoltStrings
 import com.voltpulse.app.viewmodel.VoltPulseViewModel
 
-private enum class VoltTab(val labelEs: String) {
-    ENERGY("Energía"),
-    SYSTEM("Sistema"),
-    DEVICE("Equipo"),
-    CUSTOMIZE("Temas"),
+private enum class VoltTab {
+    ENERGY,
+    SYSTEM,
+    DEVICE,
+    CUSTOMIZE,
+}
+
+private fun VoltTab.label(strings: VoltStrings): String = when (this) {
+    VoltTab.ENERGY -> strings.tabEnergy
+    VoltTab.SYSTEM -> strings.tabSystem
+    VoltTab.DEVICE -> strings.tabDevice
+    VoltTab.CUSTOMIZE -> strings.tabThemes
 }
 
 private fun VoltTab.icon(): ImageVector = when (this) {
@@ -78,95 +92,109 @@ fun VoltPulseApp(viewModel: VoltPulseViewModel) {
         val haptics = LocalHapticFeedback.current
         var currentTab by rememberSaveable { mutableStateOf(VoltTab.ENERGY) }
 
-        Scaffold(
-            containerColor = colors.canvas,
-            topBar = {
-                VoltTopBar(
-                    isPaused = isPaused,
-                    intervalMs = prefs.sampleIntervalMs,
-                    isDark = colors.isDark,
-                    onTogglePause = { viewModel.togglePause() },
-                    onToggleDarkLight = {
-                        if (style.hapticsEnabled) {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        }
-                        viewModel.updatePreferences { current ->
-                            if (colors.isDark) {
-                                val nextLight = if (!current.lightPresetForSystem.isDark) {
-                                    current.lightPresetForSystem
-                                } else ThemePreset.PORCELAIN_LIGHT
-                                current.copy(
-                                    appearanceMode = ThemeAppearanceMode.PRESET,
-                                    darkPresetForSystem = if (current.themePreset.isDark) current.themePreset else current.darkPresetForSystem,
-                                    themePreset = nextLight,
-                                )
-                            } else {
-                                val nextDark = if (current.darkPresetForSystem.isDark) {
-                                    current.darkPresetForSystem
-                                } else ThemePreset.OBSIDIAN_OLED
-                                current.copy(
-                                    appearanceMode = ThemeAppearanceMode.PRESET,
-                                    lightPresetForSystem = if (!current.themePreset.isDark) current.themePreset else current.lightPresetForSystem,
-                                    themePreset = nextDark,
-                                )
-                            }
-                        }
-                    },
-                )
-            },
-            bottomBar = {
-                VoltBottomBar(
-                    currentTab = currentTab,
-                    onSelectTab = { tab ->
-                        if (tab != currentTab) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                containerColor = colors.canvas,
+                topBar = {
+                    VoltTopBar(
+                        isPaused = isPaused,
+                        intervalMs = prefs.sampleIntervalMs,
+                        isDark = colors.isDark,
+                        onTogglePause = { viewModel.togglePause() },
+                        onToggleDarkLight = {
                             if (style.hapticsEnabled) {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             }
-                            currentTab = tab
+                            viewModel.updatePreferences { current ->
+                                if (colors.isDark) {
+                                    val nextLight = if (!current.lightPresetForSystem.isDark) {
+                                        current.lightPresetForSystem
+                                    } else ThemePreset.PORCELAIN_LIGHT
+                                    current.copy(
+                                        appearanceMode = ThemeAppearanceMode.PRESET,
+                                        darkPresetForSystem = if (current.themePreset.isDark) current.themePreset else current.darkPresetForSystem,
+                                        themePreset = nextLight,
+                                    )
+                                } else {
+                                    val nextDark = if (current.darkPresetForSystem.isDark) {
+                                        current.darkPresetForSystem
+                                    } else ThemePreset.OBSIDIAN_OLED
+                                    current.copy(
+                                        appearanceMode = ThemeAppearanceMode.PRESET,
+                                        lightPresetForSystem = if (!current.themePreset.isDark) current.themePreset else current.lightPresetForSystem,
+                                        themePreset = nextDark,
+                                    )
+                                }
+                            }
+                        },
+                    )
+                },
+                bottomBar = {
+                    VoltBottomBar(
+                        currentTab = currentTab,
+                        onSelectTab = { tab ->
+                            if (tab != currentTab) {
+                                if (style.hapticsEnabled) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                                currentTab = tab
+                            }
+                        },
+                    )
+                },
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    Crossfade(
+                        targetState = currentTab,
+                        animationSpec = if (style.reducedAnimations) tween(0) else tween(200),
+                        label = "tab_crossfade",
+                    ) { tab ->
+                        when (tab) {
+                            VoltTab.ENERGY -> EnergyScreen(
+                                snapshot = snapshot,
+                                prefs = prefs,
+                                onResetSession = { viewModel.resetSession() },
+                            )
+
+                            VoltTab.SYSTEM -> SystemScreen(
+                                snapshot = snapshot,
+                                prefs = prefs,
+                            )
+
+                            VoltTab.DEVICE -> DeviceScreen(
+                                deviceInfo = deviceInfo,
+                                snapshot = snapshot,
+                                prefs = prefs,
+                            )
+
+                            VoltTab.CUSTOMIZE -> CustomizeScreen(
+                                snapshot = snapshot,
+                                prefs = prefs,
+                                onUpdatePreferences = { transform -> viewModel.updatePreferences(transform) },
+                                onToggleModuleVisibility = { module -> viewModel.toggleModuleVisibility(module) },
+                                onMoveModule = { module, delta -> viewModel.moveModule(module, delta) },
+                                onSelectLanguage = { lang -> viewModel.selectLanguage(lang) },
+                                onResetPreferences = { viewModel.resetPreferences() },
+                                onSyncNotification = { enabled -> viewModel.syncNotificationService(enabled) },
+                            )
                         }
-                    },
-                )
-            },
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            ) {
-                Crossfade(
-                    targetState = currentTab,
-                    animationSpec = if (style.reducedAnimations) tween(0) else tween(200),
-                    label = "tab_crossfade",
-                ) { tab ->
-                    when (tab) {
-                        VoltTab.ENERGY -> EnergyScreen(
-                            snapshot = snapshot,
-                            prefs = prefs,
-                            onResetSession = { viewModel.resetSession() },
-                        )
-
-                        VoltTab.SYSTEM -> SystemScreen(
-                            snapshot = snapshot,
-                            prefs = prefs,
-                        )
-
-                        VoltTab.DEVICE -> DeviceScreen(
-                            deviceInfo = deviceInfo,
-                            snapshot = snapshot,
-                            prefs = prefs,
-                        )
-
-                        VoltTab.CUSTOMIZE -> CustomizeScreen(
-                            snapshot = snapshot,
-                            prefs = prefs,
-                            onUpdatePreferences = { transform -> viewModel.updatePreferences(transform) },
-                            onToggleModuleVisibility = { module -> viewModel.toggleModuleVisibility(module) },
-                            onMoveModule = { module, delta -> viewModel.moveModule(module, delta) },
-                            onResetPreferences = { viewModel.resetPreferences() },
-                            onSyncNotification = { enabled -> viewModel.syncNotificationService(enabled) },
-                        )
                     }
                 }
+            }
+
+            AnimatedVisibility(
+                visible = !prefs.hasSelectedLanguage,
+                enter = EnterTransition.None,
+                exit = if (style.reducedAnimations) ExitTransition.None else fadeOut(tween(240)),
+            ) {
+                LanguageOnboardingOverlay(
+                    initialLanguage = prefs.language,
+                    onConfirmLanguage = { lang -> viewModel.selectLanguage(lang) },
+                )
             }
         }
     }
@@ -181,6 +209,7 @@ private fun VoltTopBar(
     onToggleDarkLight: () -> Unit,
 ) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -231,7 +260,7 @@ private fun VoltTopBar(
             ) {
                 Icon(
                     imageVector = if (isDark) VoltIcons.Sun else VoltIcons.Moon,
-                    contentDescription = if (isDark) "Modo claro" else "Modo oscuro",
+                    contentDescription = if (isDark) strings.lightModeDesc else strings.darkModeDesc,
                     tint = colors.textSecondary,
                     modifier = Modifier.size(16.dp),
                 )
@@ -246,6 +275,7 @@ private fun VoltBottomBar(
     onSelectTab: (VoltTab) -> Unit,
 ) {
     val style = LocalVoltStyle.current
+    val strings = LocalVoltStrings.current
     val colors = style.colors
     val dockShape = RoundedCornerShape(22.dp)
 
@@ -268,6 +298,7 @@ private fun VoltBottomBar(
         ) {
             VoltTab.entries.forEach { tab ->
                 val selected = tab == currentTab
+                val tabLabel = tab.label(strings)
                 Row(
                     modifier = Modifier
                         .weight(if (selected) 1.38f else 0.88f)
@@ -280,14 +311,14 @@ private fun VoltBottomBar(
                 ) {
                     Icon(
                         imageVector = tab.icon(),
-                        contentDescription = tab.labelEs,
+                        contentDescription = tabLabel,
                         tint = if (selected) colors.accent else colors.textTertiary,
                         modifier = Modifier.size(18.dp),
                     )
                     if (selected) {
                         Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = tab.labelEs,
+                            text = tabLabel,
                             style = TextStyle(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,

@@ -463,7 +463,12 @@ fun VoltPulseTheme(
         )
     }
 
-    CompositionLocalProvider(LocalVoltStyle provides voltStyle) {
+    val voltStrings = remember(prefs.language) { stringsFor(prefs.language) }
+
+    CompositionLocalProvider(
+        LocalVoltStyle provides voltStyle,
+        LocalVoltStrings provides voltStrings,
+    ) {
         MaterialTheme(
             colorScheme = materialColors,
             typography = buildTypography(colors),

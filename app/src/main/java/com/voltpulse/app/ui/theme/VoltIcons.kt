@@ -536,4 +536,21 @@ object VoltIcons {
             }
         }
     }
+
+    val Globe: ImageVector by lazy {
+        strokeIcon("VoltGlobe") {
+            strokePath(strokeWidth = 1.75f) {
+                moveTo(12f, 21f)
+                arcTo(9f, 9f, 0f, true, true, 12f, 3f)
+                arcTo(9f, 9f, 0f, true, true, 12f, 21f)
+                close()
+                moveTo(3f, 12f)
+                horizontalLineTo(21f)
+                moveTo(12f, 3f)
+                arcTo(4f, 9f, 0f, false, false, 12f, 21f)
+                arcTo(4f, 9f, 0f, false, false, 12f, 3f)
+                close()
+            }
+        }
+    }
 }

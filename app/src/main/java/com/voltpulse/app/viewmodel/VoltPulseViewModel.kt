@@ -3,6 +3,7 @@ package com.voltpulse.app.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.voltpulse.app.VoltPulseApplication
+import com.voltpulse.app.model.AppLanguage
 import com.voltpulse.app.model.DashboardModule
 import com.voltpulse.app.model.DeviceInfo
 import com.voltpulse.app.model.UserPreferences
@@ -43,6 +44,10 @@ class VoltPulseViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun moveModule(module: DashboardModule, delta: Int) {
         prefsRepo.moveModule(module, delta)
+    }
+
+    fun selectLanguage(language: AppLanguage) {
+        prefsRepo.selectLanguage(language)
     }
 
     fun resetPreferences() {

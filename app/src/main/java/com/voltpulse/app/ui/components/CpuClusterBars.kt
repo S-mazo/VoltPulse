@@ -25,7 +25,9 @@ import androidx.compose.ui.unit.sp
 import com.voltpulse.app.model.CpuCoreInfo
 import com.voltpulse.app.model.CpuMetrics
 import com.voltpulse.app.model.CpuSource
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
+import com.voltpulse.app.ui.theme.VoltStrings
 import com.voltpulse.app.ui.util.formatFreqMhz
 import com.voltpulse.app.ui.util.tabularStyle
 import java.util.Locale
@@ -43,9 +45,10 @@ fun CpuClusterBars(
 ) {
     val style = LocalVoltStyle.current
     val colors = style.colors
+    val strings = LocalVoltStrings.current
 
-    val clusters = remember(cpu.cores) {
-        groupCoresIntoClusters(cpu.cores)
+    val clusters = remember(cpu.cores, strings) {
+        groupCoresIntoClusters(cpu.cores, strings)
     }
 
     val sourceTint = when (cpu.source) {
@@ -79,7 +82,7 @@ fun CpuClusterBars(
                     ),
                 )
                 Text(
-                    text = "${cpu.coreCount} núcleos",
+                    text = strings.cpuCoresCount(cpu.coreCount),
                     style = tabularStyle(
                         TextStyle(
                             fontSize = 12.sp,
@@ -90,12 +93,12 @@ fun CpuClusterBars(
                     modifier = Modifier.paddingBottom(5.dp),
                 )
             }
-            InfoPill(text = cpu.source.labelEs, color = sourceTint)
+            InfoPill(text = strings.cpuSource(cpu.source), color = sourceTint)
         }
 
         if (clusters.isEmpty()) {
             Text(
-                text = "Frecuencias por núcleo no expuestas por el kernel.",
+                text = strings.cpuFreqUnavailable,
                 style = TextStyle(
                     fontSize = 12.sp,
                     color = colors.textTertiary,
@@ -119,7 +122,7 @@ fun CpuClusterBars(
                                 ),
                             )
                             Text(
-                                text = "máx ${formatFreqMhz(cluster.maxMhz)}",
+                                text = "${strings.cpuMaxPrefix} ${formatFreqMhz(cluster.maxMhz)}",
                                 style = tabularStyle(
                                     TextStyle(
                                         fontSize = 11.sp,
@@ -203,7 +206,10 @@ private fun CoreFrequencyBar(core: CpuCoreInfo) {
     }
 }
 
-private fun groupCoresIntoClusters(cores: List<CpuCoreInfo>): List<CpuClusterGroup> {
+private fun groupCoresIntoClusters(
+    cores: List<CpuCoreInfo>,
+    strings: VoltStrings,
+): List<CpuClusterGroup> {
     if (cores.isEmpty()) return emptyList()
     val grouped = cores
         .groupBy { it.maxMhz }
@@ -211,22 +217,22 @@ private fun groupCoresIntoClusters(cores: List<CpuCoreInfo>): List<CpuClusterGro
         .sortedBy { it.key }
 
     val names = when (grouped.size) {
-        1 -> listOf("Núcleos")
-        2 -> listOf("Eficiencia", "Rendimiento")
-        3 -> listOf("Eficiencia", "Rendimiento", "Prime")
+        1 -> listOf(strings.cpuClusterCores)
+        2 -> listOf(strings.cpuClusterEfficiency, strings.cpuClusterPerformance)
+        3 -> listOf(strings.cpuClusterEfficiency, strings.cpuClusterPerformance, strings.cpuClusterPrime)
         else -> grouped.indices.map { idx ->
             when (idx) {
-                0 -> "Eficiencia"
-                1 -> "Rendimiento"
-                grouped.lastIndex -> "Prime"
-                else -> "Clúster ${idx + 1}"
+                0 -> strings.cpuClusterEfficiency
+                1 -> strings.cpuClusterPerformance
+                grouped.lastIndex -> strings.cpuClusterPrime
+                else -> strings.cpuClusterIndexed(idx + 1)
             }
         }
     }
 
     return grouped.mapIndexed { idx, entry ->
         CpuClusterGroup(
-            name = names.getOrElse(idx) { "Clúster ${idx + 1}" },
+            name = names.getOrElse(idx) { strings.cpuClusterIndexed(idx + 1) },
             maxMhz = entry.key,
             cores = entry.value.sortedBy { it.index },
         )

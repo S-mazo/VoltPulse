@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -17,10 +18,12 @@ import androidx.core.content.ContextCompat
 import com.voltpulse.app.MainActivity
 import com.voltpulse.app.R
 import com.voltpulse.app.VoltPulseApplication
+import com.voltpulse.app.model.AppLanguage
 import com.voltpulse.app.model.CurrentUnit
 import com.voltpulse.app.model.TempUnit
 import com.voltpulse.app.model.UserPreferences
 import com.voltpulse.app.model.VoltSnapshot
+import com.voltpulse.app.ui.theme.stringsFor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +39,7 @@ class ChargingNotificationService : Service() {
     private var notificationManager: NotificationManager? = null
     private var receiverRegistered = false
     private var observerStarted = false
+    private var channelLanguage: AppLanguage? = null
 
     private val powerDisconnectedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -48,7 +52,13 @@ class ChargingNotificationService : Service() {
     override fun onCreate() {
         super.onCreate()
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-        ensureNotificationChannel()
+        val initialLanguage = (application as? VoltPulseApplication)
+            ?.preferencesRepository
+            ?.preferences
+            ?.value
+            ?.language
+            ?: AppLanguage.fromCode(Locale.getDefault().language)
+        ensureNotificationChannel(initialLanguage)
 
         if (!receiverRegistered) {
             ContextCompat.registerReceiver(
@@ -66,6 +76,7 @@ class ChargingNotificationService : Service() {
         val initialSnapshot = app.telemetryRepository.snapshot.value
         val initialPrefs = app.preferencesRepository.preferences.value
 
+        ensureNotificationChannel(initialPrefs.language)
         startInForeground(buildNotification(initialSnapshot, initialPrefs))
 
         if (!initialPrefs.chargingNotificationEnabled) {
@@ -88,6 +99,7 @@ class ChargingNotificationService : Service() {
                             stopServiceCleanly()
                             return@collect
                         }
+                        ensureNotificationChannel(prefs.language)
                         try {
                             notificationManager?.notify(
                                 NOTIFICATION_ID,
@@ -137,21 +149,31 @@ class ChargingNotificationService : Service() {
         stopSelf()
     }
 
-    private fun ensureNotificationChannel() {
+    private fun ensureNotificationChannel(language: AppLanguage) {
+        if (channelLanguage == language) return
+        val localizedContext = createLocalizedContext(language)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            getString(R.string.notif_channel_charging_name),
+            localizedContext.getString(R.string.notif_channel_charging_name),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = getString(R.string.notif_channel_charging_desc)
+            description = localizedContext.getString(R.string.notif_channel_charging_desc)
             setShowBadge(false)
             enableVibration(false)
             setSound(null, null)
         }
         notificationManager?.createNotificationChannel(channel)
+        channelLanguage = language
+    }
+
+    private fun createLocalizedContext(language: AppLanguage): Context {
+        val config = Configuration(resources.configuration)
+        config.setLocale(Locale.forLanguageTag(language.code))
+        return createConfigurationContext(config)
     }
 
     private fun buildNotification(snapshot: VoltSnapshot, prefs: UserPreferences): Notification {
+        val strings = stringsFor(prefs.language)
         val power = snapshot.power
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -187,7 +209,7 @@ class ChargingNotificationService : Service() {
             }
         }
 
-        val title = "${power.levelPct}% · ${power.chargeTier.labelEs}"
+        val title = "${power.levelPct}% · ${strings.chargeTier(power.chargeTier)}"
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_bolt)

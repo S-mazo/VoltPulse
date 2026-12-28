@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.voltpulse.app.model.ThermalLevel
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
 import com.voltpulse.app.ui.util.tabularStyle
 
@@ -111,12 +112,13 @@ fun ThermalBadge(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     val tint = when {
         isOverheating || level.severity >= ThermalLevel.SEVERE.severity -> colors.danger
         level == ThermalLevel.MODERATE || level == ThermalLevel.LIGHT -> colors.warn
         else -> colors.good
     }
-    val label = if (isOverheating) "Alerta térmica" else level.labelEs
+    val label = if (isOverheating) strings.thermalAlertBadge else strings.thermalLevel(level)
     val shape = RoundedCornerShape(50)
 
     Row(

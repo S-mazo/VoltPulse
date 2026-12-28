@@ -41,11 +41,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.voltpulse.app.model.AppLanguage
 import com.voltpulse.app.model.CurrentUnit
 import com.voltpulse.app.model.HeroGaugeStyle
 import com.voltpulse.app.model.PowerMetrics
 import com.voltpulse.app.model.TempUnit
+import com.voltpulse.app.ui.theme.LocalVoltStrings
 import com.voltpulse.app.ui.theme.LocalVoltStyle
+import com.voltpulse.app.ui.theme.SpanishStrings
 import com.voltpulse.app.ui.theme.VoltIcons
 import com.voltpulse.app.ui.util.formatCurrent
 import com.voltpulse.app.ui.util.formatEta
@@ -63,10 +66,13 @@ fun HeroPowerGauge(
     tempUnit: TempUnit,
     currentUnit: CurrentUnit,
     etaTargetPct: Int,
+    language: AppLanguage? = null,
     modifier: Modifier = Modifier,
 ) {
     val style = LocalVoltStyle.current
     val colors = style.colors
+    val strings = LocalVoltStrings.current
+    val resolvedLanguage = language ?: if (strings === SpanishStrings) AppLanguage.SPANISH else AppLanguage.ENGLISH
 
     val watts = if (abs(power.wattsSmoothed) >= 0.05) power.wattsSmoothed else power.wattsInstant
     val currentMa = if (abs(power.currentMaSmoothed) >= 0.5) power.currentMaSmoothed else power.currentMaInstant
@@ -100,6 +106,7 @@ fun HeroPowerGauge(
         isCharging = power.isCharging,
         isFull = power.isFull,
         targetPct = targetPct,
+        language = resolvedLanguage,
     )
 
     VoltCard(modifier = modifier) {
@@ -109,7 +116,7 @@ fun HeroPowerGauge(
                     levelPct = power.levelPct,
                     progress = animatedProgress,
                     wattsText = formatWatts(watts),
-                    tierLabel = power.chargeTier.labelEs,
+                    tierLabel = strings.chargeTier(power.chargeTier),
                     isCharging = power.isCharging,
                     glowAlpha = pulseGlow,
                 )
@@ -120,7 +127,7 @@ fun HeroPowerGauge(
                     levelPct = power.levelPct,
                     progress = animatedProgress,
                     wattsText = formatWatts(watts),
-                    tierLabel = power.chargeTier.labelEs,
+                    tierLabel = strings.chargeTier(power.chargeTier),
                     isCharging = power.isCharging,
                     glowAlpha = pulseGlow,
                 )
@@ -131,7 +138,7 @@ fun HeroPowerGauge(
                     levelPct = power.levelPct,
                     progress = animatedProgress,
                     wattsText = formatWatts(watts),
-                    tierLabel = power.chargeTier.labelEs,
+                    tierLabel = strings.chargeTier(power.chargeTier),
                     isCharging = power.isCharging,
                 )
             }
@@ -154,7 +161,7 @@ fun HeroPowerGauge(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             HeroStatColumn(
-                label = "Corriente",
+                label = strings.labelCurrent,
                 value = formatCurrent(currentMa, currentUnit, showSign = true),
                 valueColor = if (power.isCharging) colors.accent else colors.textPrimary,
                 modifier = Modifier.weight(1f),
@@ -166,7 +173,7 @@ fun HeroPowerGauge(
                     .background(colors.border.copy(alpha = 0.7f)),
             )
             HeroStatColumn(
-                label = "Voltaje",
+                label = strings.labelVoltage,
                 value = formatVoltage(power.voltageVolts),
                 modifier = Modifier.weight(1f),
             )
@@ -177,7 +184,7 @@ fun HeroPowerGauge(
                     .background(colors.border.copy(alpha = 0.7f)),
             )
             HeroStatColumn(
-                label = "Temp",
+                label = strings.labelTemp,
                 value = formatTemp(power.temperatureC, tempUnit),
                 modifier = Modifier.weight(1f),
             )
@@ -223,7 +230,7 @@ fun HeroPowerGauge(
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = power.plugSource.labelEs,
+                text = strings.plugSource(power.plugSource),
                 style = TextStyle(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
@@ -543,6 +550,7 @@ private fun MinimalBarHero(
     isCharging: Boolean,
 ) {
     val colors = LocalVoltStyle.current.colors
+    val strings = LocalVoltStrings.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -573,7 +581,7 @@ private fun MinimalBarHero(
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "Batería",
+                    text = strings.labelBattery,
                     style = TextStyle(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,

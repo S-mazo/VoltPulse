@@ -2,6 +2,7 @@ package com.voltpulse.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.voltpulse.app.model.AppLanguage
 import com.voltpulse.app.model.CardStyle
 import com.voltpulse.app.model.ChartStyle
 import com.voltpulse.app.model.CornerStyle
@@ -17,6 +18,7 @@ import com.voltpulse.app.model.UserPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.Locale
 
 class PreferencesRepository(context: Context) {
 
@@ -59,15 +61,41 @@ class PreferencesRepository(context: Context) {
         }
     }
 
+    fun selectLanguage(language: AppLanguage) {
+        update { current ->
+            current.copy(
+                language = language,
+                hasSelectedLanguage = true,
+            )
+        }
+    }
+
     fun resetToDefaults() {
         synchronized(lock) {
-            prefs.edit().clear().apply()
-            _preferences.value = UserPreferences()
+            val preservedLanguage = _preferences.value.language
+            prefs.edit()
+                .clear()
+                .putString(KEY_LANGUAGE, preservedLanguage.code)
+                .putBoolean(KEY_HAS_SELECTED_LANGUAGE, true)
+                .apply()
+            _preferences.value = UserPreferences(
+                language = preservedLanguage,
+                hasSelectedLanguage = true,
+            )
         }
     }
 
     private fun loadFromPrefs(): UserPreferences {
         val defaults = UserPreferences()
+        val initialLanguage = if (prefs.contains(KEY_LANGUAGE)) {
+            AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, null))
+        } else {
+            if (Locale.getDefault().language.equals("es", ignoreCase = true)) {
+                AppLanguage.SPANISH
+            } else {
+                AppLanguage.ENGLISH
+            }
+        }
         val raw = UserPreferences(
             appearanceMode = enumByName(
                 prefs.getString(KEY_APPEARANCE_MODE, null),
@@ -135,6 +163,8 @@ class PreferencesRepository(context: Context) {
                 KEY_REDUCED_ANIMATIONS,
                 defaults.reducedAnimations,
             ),
+            language = initialLanguage,
+            hasSelectedLanguage = prefs.getBoolean(KEY_HAS_SELECTED_LANGUAGE, false),
         )
         return sanitize(raw)
     }
@@ -167,6 +197,8 @@ class PreferencesRepository(context: Context) {
             .putBoolean(KEY_CHARGING_NOTIFICATION_ENABLED, p.chargingNotificationEnabled)
             .putBoolean(KEY_HAPTICS_ENABLED, p.hapticsEnabled)
             .putBoolean(KEY_REDUCED_ANIMATIONS, p.reducedAnimations)
+            .putString(KEY_LANGUAGE, p.language.code)
+            .putBoolean(KEY_HAS_SELECTED_LANGUAGE, p.hasSelectedLanguage)
             .apply()
     }
 
@@ -199,6 +231,8 @@ class PreferencesRepository(context: Context) {
         private const val KEY_CHARGING_NOTIFICATION_ENABLED = "charging_notification_enabled"
         private const val KEY_HAPTICS_ENABLED = "haptics_enabled"
         private const val KEY_REDUCED_ANIMATIONS = "reduced_animations"
+        private const val KEY_LANGUAGE = "language"
+        private const val KEY_HAS_SELECTED_LANGUAGE = "has_selected_language"
 
         fun serializeModuleOrder(order: List<DashboardModule>): String =
             order.joinToString(",") { it.id }

@@ -6,7 +6,10 @@
 
 **Monitor Android ultraligero de carga, térmica, CPU y RAM impulsado por un motor nativo en Rust y UI en Jetpack Compose.**
 
+**[🌐 Sitio web: voltpulse.s-mazo.tech](https://voltpulse.s-mazo.tech)** · **[⬇️ Última Release](https://github.com/S-mazo/VoltPulse/releases/latest)**
+
 [![CI](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml)
+[![Pages](https://github.com/S-mazo/VoltPulse/actions/workflows/pages.yml/badge.svg)](https://voltpulse.s-mazo.tech)
 [![Release](https://img.shields.io/github/v/release/S-mazo/VoltPulse?style=flat-square&label=Release&color=2563EB)](https://github.com/S-mazo/VoltPulse/releases/latest)
 ![Rust Core](https://img.shields.io/badge/Rust_Core-0_unsafe_blocks-000000?style=flat-square&logo=rust&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21_+_Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
@@ -71,7 +74,7 @@ Obtén la última versión firmada directamente desde **[GitHub Releases](https:
   - Agrupación automática de núcleos CPU en clústeres (`Eficiencia`, `Rendimiento`, `Prime`) con frecuencias en vivo.
   - Desglose de RAM (usada, disponible, caché) + ZRAM/Swap desde `/proc/meminfo`, almacenamiento (`StatFs`), red en vivo (`↓ / ↑`, banda/Mbps/RSSI Wi-Fi) y pantalla (Hz, resolución, DPI, brillo).
 - **Estudio de Temas y Personalización total**
-  - **8 presets curados** (`Obsidian OLED`, `Midnight Slate`, `Nordic Frost`, `Amber Carbon`, `Crimson Pulse`, `Violet Nebula`, `Porcelain Light`, `Paper Warm`) + modo `Manual / Sistema`.
+  - **8 presets curados** (`Obsidian OLED`, `Midnight Slate`, `Nordic Frost`, `Amber Carbon`, `Crimson Pulse`, `Violet Nebula`, `Porcelain Light`, `Paper Warm`) + modo `Manual / Sistema` + selector de idioma **English / Español** (en el primer inicio y cambiable al instante en Temas).
   - **Acento semántico dinámico** (cambia sutilmente a cian en carga ultrarrápida, ámbar cerca del umbral térmico y coral en sobrecalentamiento) o **color personalizado libre** (paleta + sliders de matiz y saturación).
   - **4 estilos de tarjeta** (`Hairline`, `Elevada`, `Cristal`, `AMOLED`), **3 radios de esquina**, **3 medidores hero** (`Anillo`, `Velocímetro`, `Barra`), **3 estilos de gráfica**, densidad, **módulos ocultables y reordenables**, unidades, intervalo de muestreo (`0.5s – 3s`), calibración de polaridad/capacidad y notificación silenciosa opcional al cargar.
 
