@@ -302,8 +302,20 @@ cpu0 80 5 45 445 25 0 0 0 0 0
 ";
         let s1 = parse_proc_stat(stat1).unwrap();
         let s2 = parse_proc_stat(stat2).unwrap();
-        assert_eq!(s1, CpuStatSample { total: 1000, idle: 840 });
-        assert_eq!(s2, CpuStatSample { total: 1200, idle: 940 });
+        assert_eq!(
+            s1,
+            CpuStatSample {
+                total: 1000,
+                idle: 840
+            }
+        );
+        assert_eq!(
+            s2,
+            CpuStatSample {
+                total: 1200,
+                idle: 940
+            }
+        );
         // delta_total = 200, delta_idle = 100 => 50.0%
         let usage = cpu_usage_from_stat_delta(s1, s2).unwrap();
         assert!((usage - 50.0).abs() < 1e-6);
@@ -313,8 +325,18 @@ cpu0 80 5 45 445 25 0 0 0 0 0
     #[test]
     fn computes_weighted_cpufreq_load() {
         let cores = vec![
-            CpuCoreSample { index: 0, min_khz: 500_000, cur_khz: 1_000_000, max_khz: 2_000_000 },
-            CpuCoreSample { index: 1, min_khz: 500_000, cur_khz: 2_500_000, max_khz: 2_500_000 },
+            CpuCoreSample {
+                index: 0,
+                min_khz: 500_000,
+                cur_khz: 1_000_000,
+                max_khz: 2_000_000,
+            },
+            CpuCoreSample {
+                index: 1,
+                min_khz: 500_000,
+                cur_khz: 2_500_000,
+                max_khz: 2_500_000,
+            },
         ];
         // core 0: (500/1500) = 1/3, weight 2.0; core 1: 1.0, weight 2.5
         let expected = ((1.0 / 3.0 * 2.0 + 1.0 * 2.5) / 4.5) * 100.0;

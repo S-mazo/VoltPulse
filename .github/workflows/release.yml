@@ -1,0 +1,201 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create and publish (e.g. v1.0.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-sign-release:
+    name: Build, Verify, Sign & Attest Release
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: aarch64-linux-android
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust-core -> target
+
+      - name: Run Rust gates (fmt, clippy, test, zero unsafe)
+        run: |
+          set -euo pipefail
+          (cd rust-core && cargo fmt --all -- --check)
+          (cd rust-core && cargo clippy --all-targets -- -D warnings)
+          (cd rust-core && cargo test --locked)
+          if grep -rnE '\bunsafe\s*(\{|fn\b)' rust-core/src; then
+            echo "ERROR: Found forbidden unsafe block/function in rust-core/src" >&2
+            exit 1
+          fi
+
+      - name: Ensure Android NDK is available
+        run: |
+          if [[ -n "${ANDROID_NDK_HOME:-}" && -d "${ANDROID_NDK_HOME}" ]]; then
+            echo "Found ANDROID_NDK_HOME=${ANDROID_NDK_HOME}"
+          elif [[ -n "${ANDROID_NDK_LATEST_HOME:-}" && -d "${ANDROID_NDK_LATEST_HOME}" ]]; then
+            echo "Found ANDROID_NDK_LATEST_HOME=${ANDROID_NDK_LATEST_HOME}"
+          elif [[ -d "${ANDROID_HOME:-}/ndk" ]] && [[ -n "$(find "${ANDROID_HOME}/ndk" -mindepth 1 -maxdepth 1 -type d)" ]]; then
+            echo "Found NDK under ${ANDROID_HOME}/ndk"
+          else
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+            "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
+          fi
+
+      - name: Build Rust ARM64 library & verify 16KB alignment + JNI exports
+        run: |
+          set -euo pipefail
+          bash scripts/build-rust.sh
+          SO="app/src/main/jniLibs/arm64-v8a/libvoltpulse_core.so"
+          SO_BYTES="$(wc -c < "${SO}" | tr -d '[:space:]')"
+          (( SO_BYTES < 524288 ))
+          "${LLVM_BIN}/llvm-readobj" --program-headers "${SO}" | awk '
+            /Type: PT_LOAD/ { in_load=1; count++ }
+            in_load && /Alignment:/ { if ($2 != 16384) exit 1; in_load=0 }
+            END { if (count == 0) exit 1 }
+          '
+          JNI_COUNT="$("${LLVM_BIN}/llvm-nm" -D --defined-only "${SO}" | grep -c ' T Java_com_voltpulse_app_nativebridge_NativeTelemetryBridge_' || true)"
+          (( JNI_COUNT == 8 ))
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 8.14.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.2"
+
+      - name: Accept Android SDK licenses
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+
+      - name: Run JVM tests & Lint
+        run: gradle testDebugUnitTest lintVitalRelease
+
+      - name: Validate signing secrets & materialize temporary keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for var in KEYSTORE_B64 KEYSTORE_PASS KEY_ALIAS KEY_PASS; do
+            if [[ -z "${!var}" ]]; then
+              echo "ERROR: Required GitHub secret is missing for ${var}" >&2
+              exit 1
+            fi
+          done
+          printf '%s' "${KEYSTORE_B64}" | base64 -d > voltpulse-release.jks
+          cat > keystore.properties <<EOF
+          storeFile=voltpulse-release.jks
+          storePassword=${KEYSTORE_PASS}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PASS}
+          EOF
+
+      - name: Build signed release APK
+        run: gradle assembleRelease
+
+      - name: Verify APK signature, compression & offline privacy
+        id: verify_apk
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [[ -x "${ANDROID_HOME}/build-tools/35.0.0/apksigner" ]]; then
+            BT="${ANDROID_HOME}/build-tools/35.0.0"
+          else
+            BT="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          fi
+
+          "${BT}/apksigner" verify --verbose --print-certs "${APK}"
+          unzip -v "${APK}" | grep 'lib/arm64-v8a/libvoltpulse_core.so' | grep -q 'Stored'
+
+          PERMS="$("${BT}/aapt2" dump permissions "${APK}")"
+          echo "${PERMS}"
+          for forbidden in android.permission.INTERNET android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION; do
+            if echo "${PERMS}" | grep -q "${forbidden}"; then
+              echo "ERROR: Forbidden permission detected: ${forbidden}" >&2
+              exit 1
+            fi
+          done
+
+          ASSET_DIR="release-assets"
+          mkdir -p "${ASSET_DIR}"
+          ASSET_NAME="VoltPulse-${RELEASE_TAG}-arm64-v8a.apk"
+          cp -f "${APK}" "${ASSET_DIR}/${ASSET_NAME}"
+          SHA256="$(sha256sum "${ASSET_DIR}/${ASSET_NAME}" | awk '{ print $1 }')"
+          printf '%s  %s\n' "${SHA256}" "${ASSET_NAME}" > "${ASSET_DIR}/SHA256SUMS.txt"
+          APK_BYTES="$(wc -c < "${ASSET_DIR}/${ASSET_NAME}" | tr -d '[:space:]')"
+
+          echo "asset_name=${ASSET_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "sha256=${SHA256}" >> "${GITHUB_OUTPUT}"
+          echo "apk_bytes=${APK_BYTES}" >> "${GITHUB_OUTPUT}"
+
+      - name: Clean up temporary signing files
+        if: always()
+        run: rm -f voltpulse-release.jks keystore.properties
+
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-assets/${{ steps.verify_apk.outputs.asset_name }}
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET_NAME: ${{ steps.verify_apk.outputs.asset_name }}
+          SHA256: ${{ steps.verify_apk.outputs.sha256 }}
+          APK_BYTES: ${{ steps.verify_apk.outputs.apk_bytes }}
+        run: |
+          set -euo pipefail
+          cat > release-assets/notes.md <<EOF
+          ## ⚡ VoltPulse ${RELEASE_TAG}
+
+          Automated release built, verified, signed, and attested by **GitHub Actions**.
+
+          ### Automated Verification Gates Passed
+          - \`cargo fmt\`, \`cargo clippy -D warnings\`, \`cargo test --locked\`, and **0 \`unsafe\` blocks** in Rust Core
+          - ELF **16 KB** alignment on all \`PT_LOAD\` segments and **8/8 exported JNI symbols**
+          - JVM unit tests, \`lintVitalRelease\`, \`apksigner\` signature verification, and uncompressed native library (\`Stored\`)
+          - Offline privacy audit: no \`INTERNET\` and no location permissions
+          - **SLSA Build Provenance Attestation** attached (verifiable via \`gh attestation verify\`)
+
+          ### Artifact Details
+          - **File:** \`${ASSET_NAME}\` (${APK_BYTES} bytes)
+          - **Compatibility:** Android 8.0 – 16 (API 26–36), \`arm64-v8a\`
+          - **SHA-256:** \`${SHA256}\`
+          EOF
+
+          gh release create "${RELEASE_TAG}" \
+            "release-assets/${ASSET_NAME}" \
+            "release-assets/SHA256SUMS.txt" \
+            --target "${{ github.sha }}" \
+            --title "VoltPulse ${RELEASE_TAG}" \
+            --notes-file release-assets/notes.md \
+            --generate-notes

@@ -251,7 +251,10 @@ mod tests {
         assert_eq!(clamp_history_capacity(0), DEFAULT_CAPACITY);
         assert_eq!(clamp_history_capacity(1), 1);
         assert_eq!(clamp_history_capacity(120), 120);
-        assert_eq!(clamp_history_capacity(MAX_HISTORY_CAPACITY as i32), MAX_HISTORY_CAPACITY);
+        assert_eq!(
+            clamp_history_capacity(MAX_HISTORY_CAPACITY as i32),
+            MAX_HISTORY_CAPACITY
+        );
         assert_eq!(clamp_history_capacity(i32::MAX), MAX_HISTORY_CAPACITY);
     }
 
@@ -269,7 +272,8 @@ mod tests {
         let handle = create_engine_handle(5000.0, 10_000);
         assert!(handle > 0);
         assert!(with_engine(handle, |engine| {
-            let s = engine.ingest_and_sample(1000, 80, true, false, 1, 4200, 320, 2000, 0, -1, 0, 0);
+            let s =
+                engine.ingest_and_sample(1000, 80, true, false, 1, 4200, 320, 2000, 0, -1, 0, 0);
             assert_eq!(s.len(), 32);
         })
         .is_some());

@@ -55,12 +55,7 @@ impl SessionTracker {
         *self = Self::default();
     }
 
-    fn update(
-        &mut self,
-        timestamp_ms: i64,
-        temp_c: f64,
-        valid_current: Option<(f64, f64)>,
-    ) {
+    fn update(&mut self, timestamp_ms: i64, temp_c: f64, valid_current: Option<(f64, f64)>) {
         let start = *self.start_ts_ms.get_or_insert(timestamp_ms);
         if timestamp_ms >= start {
             self.duration_sec = (timestamp_ms - start) as f64 / 1000.0;
@@ -78,8 +73,7 @@ impl SessionTracker {
             self.sample_count += 1;
 
             let abs_cur = current_ma_instant.abs();
-            if let (Some(prev_ts), Some(prev_abs_cur)) =
-                (self.last_ts_ms, self.last_abs_current_ma)
+            if let (Some(prev_ts), Some(prev_abs_cur)) = (self.last_ts_ms, self.last_abs_current_ma)
             {
                 let dt_ms = timestamp_ms - prev_ts;
                 if dt_ms > 0 {
@@ -138,12 +132,7 @@ impl PowerEngine {
         }
     }
 
-    pub fn configure(
-        &mut self,
-        design_capacity_mah: f64,
-        eta_target_pct: i32,
-        polarity_mode: i32,
-    ) {
+    pub fn configure(&mut self, design_capacity_mah: f64, eta_target_pct: i32, polarity_mode: i32) {
         if design_capacity_mah.is_finite() && design_capacity_mah > 0.0 {
             self.design_capacity_mah = design_capacity_mah;
         }
@@ -261,13 +250,8 @@ impl PowerEngine {
             -1.0
         };
 
-        let charge_tier_code = classify_charge_tier(
-            is_charging,
-            is_full,
-            plugged,
-            watts_smoothed,
-            watts_instant,
-        );
+        let charge_tier_code =
+            classify_charge_tier(is_charging, is_full, plugged, watts_smoothed, watts_instant);
 
         let eta_seconds = self.estimate_eta_seconds(
             clamped_level,
@@ -279,7 +263,8 @@ impl PowerEngine {
             android_eta_ms,
         );
 
-        self.session.update(timestamp_ms, temperature_c, valid_current);
+        self.session
+            .update(timestamp_ms, temperature_c, valid_current);
 
         let max_charger_watts = if max_charger_ua > 0 && max_charger_uv > 0 {
             (max_charger_ua as f64 / 1_000_000.0) * (max_charger_uv as f64 / 1_000_000.0)
@@ -459,7 +444,9 @@ mod tests {
         assert!((s.health_pct - 80.0).abs() < 1e-6);
 
         // Values > 100_000 are converted from uAh to mAh
-        let s_uah = engine.ingest(1000, 75, false, false, 0, 4000, 310, 450, 3_750_000, -1, 0, 0);
+        let s_uah = engine.ingest(
+            1000, 75, false, false, 0, 4000, 310, 450, 3_750_000, -1, 0, 0,
+        );
         assert!((s_uah.estimated_capacity_mah - 5000.0).abs() < 0.01);
         assert!((s_uah.health_pct - 100.0).abs() < 1e-6);
     }
@@ -515,13 +502,17 @@ mod tests {
         assert!((s_100.eta_seconds - 4248.0).abs() < 1e-3);
 
         // Blend with android_eta_ms = 5_000_000 ms (5000 s) when target == 100
-        let s_blend = engine.ingest(1000, 50, true, false, 1, 4000, 300, 2500, 0, 5_000_000, 0, 0);
+        let s_blend = engine.ingest(
+            1000, 50, true, false, 1, 4000, 300, 2500, 0, 5_000_000, 0, 0,
+        );
         let expected_blend = 0.55 * 5000.0 + 0.45 * 4248.0;
         assert!((s_blend.eta_seconds - expected_blend).abs() < 1e-3);
 
         // 75% -> 80% target at 2500 mA (pure CC, no android blend)
         engine.configure(5000.0, 80, POLARITY_AUTO);
-        let s_80 = engine.ingest(2000, 75, true, false, 1, 4200, 300, 2500, 0, 5_000_000, 0, 0);
+        let s_80 = engine.ingest(
+            2000, 75, true, false, 1, 4200, 300, 2500, 0, 5_000_000, 0, 0,
+        );
         // 5% = 250 mAh / 2500 mA = 0.1 h = 360 s
         assert!((s_80.eta_seconds - 360.0).abs() < 1e-3);
 
@@ -534,14 +525,18 @@ mod tests {
     fn session_tracker_integrates_mah_and_tracks_peak_watts() {
         let mut engine = PowerEngine::new(5000.0);
         // t = 0: 1000 mA at 4.0 V => 4.0 W
-        let s1 = engine.ingest(0, 50, true, false, 1, 4000, 300, 1000, 0, -1, 5_000_000, 11_000_000);
+        let s1 = engine.ingest(
+            0, 50, true, false, 1, 4000, 300, 1000, 0, -1, 5_000_000, 11_000_000,
+        );
         assert!((s1.max_charger_watts - 55.0).abs() < 1e-6);
         assert!((s1.peak_watts - 4.0).abs() < 1e-6);
         assert!((s1.mah_delta - 0.0).abs() < 1e-6);
 
         // t = 1800s (0.5h): 3000 mA at 4.0 V => 12.0 W
         // trapezoidal mAh = 0.5 * (1000 + 3000) * 0.5 = 1000 mAh
-        let s2 = engine.ingest(1_800_000, 60, true, false, 1, 4000, 355, 3000, 0, -1, 5_000_000, 11_000_000);
+        let s2 = engine.ingest(
+            1_800_000, 60, true, false, 1, 4000, 355, 3000, 0, -1, 5_000_000, 11_000_000,
+        );
         assert!((s2.peak_watts - 12.0).abs() < 1e-6);
         assert!((s2.avg_watts - 8.0).abs() < 1e-6);
         assert!((s2.max_temp_c - 35.5).abs() < 1e-6);

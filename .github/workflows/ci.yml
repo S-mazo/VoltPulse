@@ -1,0 +1,226 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-core:
+    name: Rust Core (lint, tests & 16KB ELF gates)
+    runs-on: ubuntu-latest
+    outputs:
+      so_bytes: ${{ steps.native_gates.outputs.so_bytes }}
+      jni_count: ${{ steps.native_gates.outputs.jni_count }}
+      pt_load_count: ${{ steps.native_gates.outputs.pt_load_count }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: aarch64-linux-android
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust-core -> target
+
+      - name: Check formatting (rustfmt)
+        working-directory: rust-core
+        run: cargo fmt --all -- --check
+
+      - name: Lint with Clippy (-D warnings)
+        working-directory: rust-core
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run Rust unit tests
+        working-directory: rust-core
+        run: cargo test --locked
+
+      - name: Verify zero unsafe blocks or unsafe functions
+        run: |
+          if grep -rnE '\bunsafe\s*(\{|fn\b)' rust-core/src; then
+            echo "ERROR: Found forbidden unsafe block/function in rust-core/src" >&2
+            exit 1
+          fi
+          echo "OK: 0 unsafe blocks / 0 unsafe fn in rust-core/src"
+
+      - name: Ensure Android NDK is available
+        run: |
+          if [[ -n "${ANDROID_NDK_HOME:-}" && -d "${ANDROID_NDK_HOME}" ]]; then
+            echo "Found ANDROID_NDK_HOME=${ANDROID_NDK_HOME}"
+          elif [[ -n "${ANDROID_NDK_LATEST_HOME:-}" && -d "${ANDROID_NDK_LATEST_HOME}" ]]; then
+            echo "Found ANDROID_NDK_LATEST_HOME=${ANDROID_NDK_LATEST_HOME}"
+          elif [[ -d "${ANDROID_HOME:-}/ndk" ]] && [[ -n "$(find "${ANDROID_HOME}/ndk" -mindepth 1 -maxdepth 1 -type d)" ]]; then
+            echo "Found NDK under ${ANDROID_HOME}/ndk"
+          else
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+            "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
+          fi
+
+      - name: Build Rust ARM64 shared library (16KB aligned)
+        run: bash scripts/build-rust.sh
+
+      - name: Verify ELF 16KB alignment, JNI symbols & size budget
+        id: native_gates
+        run: |
+          set -euo pipefail
+          SO="app/src/main/jniLibs/arm64-v8a/libvoltpulse_core.so"
+          MAX_SO_BYTES=524288
+
+          SO_BYTES="$(wc -c < "${SO}" | tr -d '[:space:]')"
+          echo "libvoltpulse_core.so size: ${SO_BYTES} bytes (limit: ${MAX_SO_BYTES})"
+          if (( SO_BYTES >= MAX_SO_BYTES )); then
+            echo "ERROR: Native library exceeds 512 KB budget!" >&2
+            exit 1
+          fi
+
+          PT_LOAD_INFO="$("${LLVM_BIN}/llvm-readobj" --program-headers "${SO}" | awk '
+            /Type: PT_LOAD/ { in_load=1; count++ }
+            in_load && /Alignment:/ {
+              align=$2
+              if (align != 16384) {
+                print "BAD_ALIGN:" align
+                bad=1
+              }
+              in_load=0
+            }
+            END {
+              print "COUNT:" count+0
+              if (bad || count == 0) exit 1
+            }
+          ')"
+          echo "${PT_LOAD_INFO}"
+          PT_LOAD_COUNT="$(echo "${PT_LOAD_INFO}" | awk -F: '/^COUNT:/ { print $2 }')"
+          echo "OK: ${PT_LOAD_COUNT} PT_LOAD segments aligned to 16384 bytes"
+
+          JNI_SYMS="$("${LLVM_BIN}/llvm-nm" -D --defined-only "${SO}" | grep ' T Java_com_voltpulse_app_nativebridge_NativeTelemetryBridge_' || true)"
+          echo "${JNI_SYMS}"
+          JNI_COUNT="$(echo "${JNI_SYMS}" | grep -c . || true)"
+          if (( JNI_COUNT != 8 )); then
+            echo "ERROR: Expected exactly 8 JNI exports, found ${JNI_COUNT}" >&2
+            exit 1
+          fi
+          echo "OK: All 8 JNI symbols exported"
+
+          echo "so_bytes=${SO_BYTES}" >> "${GITHUB_OUTPUT}"
+          echo "jni_count=${JNI_COUNT}" >> "${GITHUB_OUTPUT}"
+          echo "pt_load_count=${PT_LOAD_COUNT}" >> "${GITHUB_OUTPUT}"
+
+      - name: Upload libvoltpulse_core.so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-jni-arm64-v8a
+          path: app/src/main/jniLibs/arm64-v8a/libvoltpulse_core.so
+          if-no-files-found: error
+          retention-days: 1
+
+  android-app:
+    name: Android App (tests, lint, R8 build & privacy gates)
+    needs: rust-core
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Rust native library
+        uses: actions/download-artifact@v4
+        with:
+          name: rust-jni-arm64-v8a
+          path: app/src/main/jniLibs/arm64-v8a
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 8.14.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.2"
+
+      - name: Accept Android SDK licenses
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+
+      - name: Run JVM unit tests, Lint & Release R8 build
+        run: gradle testDebugUnitTest lintVitalRelease assembleRelease
+
+      - name: Verify APK size budget, uncompressed .so & offline privacy
+        id: apk_gates
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          MAX_APK_BYTES=3145728
+
+          test -f "${APK}"
+          APK_BYTES="$(wc -c < "${APK}" | tr -d '[:space:]')"
+          echo "APK size: ${APK_BYTES} bytes (limit: ${MAX_APK_BYTES})"
+          if (( APK_BYTES >= MAX_APK_BYTES )); then
+            echo "ERROR: APK exceeds 3 MB budget!" >&2
+            exit 1
+          fi
+
+          SO_ZIP_LINE="$(unzip -v "${APK}" | grep 'lib/arm64-v8a/libvoltpulse_core.so' || true)"
+          echo "ZIP entry: ${SO_ZIP_LINE}"
+          if ! echo "${SO_ZIP_LINE}" | grep -q 'Stored'; then
+            echo "ERROR: libvoltpulse_core.so must be Stored (uncompressed) for 16KB page alignment!" >&2
+            exit 1
+          fi
+
+          if [[ -x "${ANDROID_HOME}/build-tools/35.0.0/aapt2" ]]; then
+            AAPT2="${ANDROID_HOME}/build-tools/35.0.0/aapt2"
+          else
+            LATEST_BT="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+            AAPT2="${LATEST_BT}/aapt2"
+          fi
+          PERMS="$("${AAPT2}" dump permissions "${APK}")"
+          echo "=== Declared APK permissions ==="
+          echo "${PERMS}"
+
+          for forbidden in android.permission.INTERNET android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION; do
+            if echo "${PERMS}" | grep -q "${forbidden}"; then
+              echo "ERROR: Forbidden permission detected: ${forbidden}" >&2
+              exit 1
+            fi
+          done
+          echo "OK: Offline privacy gate passed (no INTERNET, no location permissions)"
+
+          echo "apk_bytes=${APK_BYTES}" >> "${GITHUB_OUTPUT}"
+
+      - name: Write CI verification summary
+        run: |
+          {
+            echo "### VoltPulse CI Verification Summary"
+            echo ""
+            echo "| Gate | Result | Detail |"
+            echo "|---|---|---|"
+            echo "| Rust fmt / clippy / tests | PASS | 0 warnings, locked deps |"
+            echo "| Unsafe code audit | PASS | 0 \`unsafe\` blocks / 0 \`unsafe fn\` |"
+            echo "| Native library size | PASS | ${{ needs.rust-core.outputs.so_bytes }} bytes (< 512 KB) |"
+            echo "| ELF 16 KB alignment | PASS | ${{ needs.rust-core.outputs.pt_load_count }} \`PT_LOAD\` segments @ 16384 B |"
+            echo "| JNI symbol contract | PASS | ${{ needs.rust-core.outputs.jni_count }} / 8 exported symbols |"
+            echo "| Uncompressed \`.so\` in APK | PASS | \`Stored\` (16 KB compatible) |"
+            echo "| Release APK size (R8) | PASS | ${{ steps.apk_gates.outputs.apk_bytes }} bytes (< 3 MB) |"
+            echo "| Offline privacy audit | PASS | No \`INTERNET\` / no location perms |"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload unsigned release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: voltpulse-unsigned-release-apk
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7

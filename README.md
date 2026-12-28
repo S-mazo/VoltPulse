@@ -1,14 +1,17 @@
 <div align="center">
 
+**English** · [Español](README.es.md)
+
 # ⚡ VoltPulse
 
-**Monitor Android ultraligero de carga, térmica, CPU y RAM impulsado por un motor nativo en Rust y UI en Jetpack Compose.**
+**Ultra-lightweight Android charging, thermal, CPU & RAM monitor powered by a zero-unsafe-block Rust JNI core and Jetpack Compose.**
 
+[![CI](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/S-mazo/VoltPulse/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/S-mazo/VoltPulse?style=flat-square&label=Release&color=2563EB)](https://github.com/S-mazo/VoltPulse/releases/latest)
 ![Rust Core](https://img.shields.io/badge/Rust_Core-0_unsafe_blocks-000000?style=flat-square&logo=rust&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21_+_Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-8.0_to_16_(16KB_aligned)-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![APK Size](https://img.shields.io/badge/APK_Release-~1.3_MB-10B981?style=flat-square)
-[![Download Release](https://img.shields.io/badge/Descargar-v1.0.0_APK-2563EB?style=flat-square&logo=android&logoColor=white)](https://github.com/S-mazo/VoltPulse/releases/latest)
 ![Offline](https://img.shields.io/badge/Privacy-100%25_Offline-0EA5E9?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)
 
@@ -16,175 +19,198 @@
 
 ---
 
-## ⬇️ Descargar
+## ⬇️ Download
 
-Obtén la última versión firmada directamente desde **[GitHub Releases](https://github.com/S-mazo/VoltPulse/releases/latest)**:
+Get the latest signed build directly from **[GitHub Releases](https://github.com/S-mazo/VoltPulse/releases/latest)**:
 
-- **Archivo:** `VoltPulse-v1.0.0-arm64-v8a.apk` (`~1.3 MB`)
-- **Compatibilidad:** Android **8.0 – 16** (API 26–36), arquitectura **`arm64-v8a`** (alineado a 16 KB)
-- **Integridad:** verifica la descarga con el archivo `SHA256SUMS.txt` adjunto en la release.
-- **Instalación:** abre el APK en tu teléfono y habilita *"Instalar apps desconocidas"* para tu navegador o gestor de archivos.
+- **Artifact:** `VoltPulse-v1.0.0-arm64-v8a.apk` (`~1.3 MB`)
+- **Compatibility:** Android **8.0 – 16** (API 26–36), **`arm64-v8a`** (16 KB page-aligned)
+- **Integrity:** verify your download using `SHA256SUMS.txt` attached to the release.
+- **Install:** open the APK on your device and enable *"Install unknown apps"* for your browser or file manager.
 
 ---
 
-## 📸 Capturas reales
+## 📸 Real-Device Screenshots
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/screenshots/energy-superfast.png" alt="Energía — Carga Super Fast 25.2 W" width="100%" />
-      <br /><sub><b>Energía · Super Fast (25.2 W)</b></sub>
+      <img src="docs/screenshots/energy-superfast.png" alt="Energy — Super Fast Charging 25.2 W" width="100%" />
+      <br /><sub><b>Energy · Super Fast (25.2 W)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/system-cpu-ram.png" alt="Sistema — CPU por clústeres y RAM" width="100%" />
-      <br /><sub><b>Sistema · CPU y RAM/ZRAM</b></sub>
+      <img src="docs/screenshots/system-cpu-ram.png" alt="System — CPU Clusters and RAM" width="100%" />
+      <br /><sub><b>System · CPU & RAM/ZRAM</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/device-rust-core.png" alt="Equipo — Rust Core Engine y salud de batería" width="100%" />
-      <br /><sub><b>Equipo · Rust Core y Salud</b></sub>
+      <img src="docs/screenshots/device-rust-core.png" alt="Device — Rust Core Engine and Battery Health" width="100%" />
+      <br /><sub><b>Device · Rust Core & Health</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/screenshots/themes-studio.png" alt="Temas — Estudio de personalización" width="100%" />
-      <br /><sub><b>Temas · Estudio Visual</b></sub>
+      <img src="docs/screenshots/themes-studio.png" alt="Themes — Customization Studio" width="100%" />
+      <br /><sub><b>Themes · Visual Studio</b></sub>
     </td>
   </tr>
 </table>
 
-<sub>Capturas tomadas en un dispositivo real Android 16 (API 36, <code>arm64-v8a</code>) ejecutando el binario release minificado. La barra de estado superior y la barra de navegación inferior fueron recortadas por privacidad.</sub>
+<sub>Captured on a real Android 16 (API 36, <code>arm64-v8a</code>) device running the R8-minified release binary. The in-app UI is currently in Spanish. Status and navigation bars were cropped for privacy.</sub>
 
 ---
 
-## ✨ Qué hace
+## ✨ Features
 
-- **Energía y Carga en tiempo real**
-  - Potencia (**W**), amperaje (**mA / A**) y voltaje (**V**) con suavizado EMA y tipografía tabular (`tnum`) para evitar saltos visuales.
-  - Clasificación automática del perfil de carga (`Lenta`, `Estándar`, `Rápida`, `Super Fast`, `HyperCharge`, `Inalámbrica`).
-  - **Estimador ETA CC-CV** configurable (meta `80%` a `100%`) que modela el tramo de corriente constante y la desaceleración en voltaje constante, y estima tiempo restante en descarga.
-  - Gráfica sparkline en vivo (`Watts` / `Corriente` / `Temperatura`) y resumen de sesión (pico, promedio, Δ mAh integrado, temp máx y duración).
-- **Térmica y Salud de batería**
-  - Temperatura en `°C` o `°F`, nivel térmico oficial (`PowerManager`) y **Thermal Headroom** cuando el kernel lo reporta.
-  - Estimación de capacidad real vs. diseño, salud en porcentaje, tecnología y conteo de ciclos (API 34+).
-- **Sistema y Hardware**
-  - Agrupación automática de núcleos CPU en clústeres (`Eficiencia`, `Rendimiento`, `Prime`) con frecuencias en vivo.
-  - Desglose de RAM (usada, disponible, caché) + ZRAM/Swap desde `/proc/meminfo`, almacenamiento (`StatFs`), red en vivo (`↓ / ↑`, banda/Mbps/RSSI Wi-Fi) y pantalla (Hz, resolución, DPI, brillo).
-- **Estudio de Temas y Personalización total**
-  - **8 presets curados** (`Obsidian OLED`, `Midnight Slate`, `Nordic Frost`, `Amber Carbon`, `Crimson Pulse`, `Violet Nebula`, `Porcelain Light`, `Paper Warm`) + modo `Manual / Sistema`.
-  - **Acento semántico dinámico** (cambia sutilmente a cian en carga ultrarrápida, ámbar cerca del umbral térmico y coral en sobrecalentamiento) o **color personalizado libre** (paleta + sliders de matiz y saturación).
-  - **4 estilos de tarjeta** (`Hairline`, `Elevada`, `Cristal`, `AMOLED`), **3 radios de esquina**, **3 medidores hero** (`Anillo`, `Velocímetro`, `Barra`), **3 estilos de gráfica**, densidad, **módulos ocultables y reordenables**, unidades, intervalo de muestreo (`0.5s – 3s`), calibración de polaridad/capacidad y notificación silenciosa opcional al cargar.
+- **Real-Time Power & Charging**
+  - Live wattage (**W**), current (**mA / A**), and voltage (**V**) with EMA smoothing and tabular numerals (`tnum`) to prevent layout jitter.
+  - Automatic charge tier classification (`Trickle`, `Standard`, `Fast`, `Super Fast`, `HyperCharge`, `Wireless`).
+  - **CC-CV ETA estimator** with configurable target (`80%`–`100%`) modeling constant-current and constant-voltage taper phases, plus discharging time-remaining estimates.
+  - Live sparkline chart (`Watts` / `Current` / `Temperature`) and session summary (peak, average, integrated Δ mAh, max temp, and duration).
+- **Thermal & Battery Health**
+  - Battery temperature (`°C` / `°F`), official thermal status (`PowerManager`), and **Thermal Headroom** when exposed by the kernel.
+  - Estimated real vs. design capacity, health percentage, chemistry, and cycle count (API 34+).
+- **System & Hardware Telemetry**
+  - Automatic CPU core clustering (`Efficiency`, `Performance`, `Prime`) with live per-core frequencies.
+  - RAM breakdown (used, available, cached) + ZRAM/Swap from `/proc/meminfo`, internal storage (`StatFs`), live network throughput (`↓ / ↑`, Wi-Fi band/Mbps/RSSI), and display metrics (Hz, resolution, DPI, brightness).
+- **Theme Studio & Deep Customization**
+  - **8 curated presets** (`Obsidian OLED`, `Midnight Slate`, `Nordic Frost`, `Amber Carbon`, `Crimson Pulse`, `Violet Nebula`, `Porcelain Light`, `Paper Warm`) plus `Manual / System` appearance mode.
+  - **Dynamic semantic accent** (shifts smoothly toward cyan on super-fast charging, amber near your thermal threshold, and coral on overheating) or **custom free-form accent** (swatches + hue/saturation sliders).
+  - **4 card styles** (`Hairline`, `Elevated`, `Glass`, `AMOLED`), **3 corner radii**, **3 hero gauges** (`Radial Ring`, `Speedometer`, `Minimal Bar`), **3 chart styles**, UI density, **reorderable & toggleable modules**, units, sampling interval (`0.5s – 3s`), polarity/capacity calibration, and an optional silent charging notification.
 
 ---
 
-## 🏗️ Arquitectura
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
     subgraph Android["Android (Kotlin + Jetpack Compose)"]
-        UI["UI OLED & Canvas<br/>(25 íconos propios · tnum)"]
+        UI["OLED UI & Canvas<br/>(25 custom vector icons · tnum)"]
         VM["VoltPulseViewModel<br/>(StateFlow · Lifecycle-aware)"]
         COL["AndroidTelemetryCollector<br/>(Battery · Power · Wifi · StatFs)"]
-        SVC["ChargingNotificationService<br/>(Opcional · IMPORTANCE_LOW)"]
+        SVC["ChargingNotificationService<br/>(Optional · IMPORTANCE_LOW)"]
     end
 
-    subgraph JNI["Puente JNI (R8-safe)"]
-        BR["NativeTelemetryBridge<br/>8 funciones exportadas"]
+    subgraph JNI["JNI Bridge (R8-safe)"]
+        BR["NativeTelemetryBridge<br/>8 exported functions"]
     end
 
     subgraph Rust["rust-core (libvoltpulse_core.so · ~368 KB)"]
-        REG["Registro seguro de handles<br/>OnceLock + Mutex + HashMap + catch_unwind"]
-        PWR["PowerEngine<br/>Normalización OEM · EMA · ETA CC-CV"]
+        REG["Safe Handle Registry<br/>OnceLock + Mutex + HashMap + catch_unwind"]
+        PWR["PowerEngine<br/>OEM Normalization · EMA · CC-CV ETA"]
         LIN["LinuxTelemetry<br/>/proc/meminfo · /proc/uptime · cpufreq"]
-        RB["RingBuffer f32 × 5<br/>Capacidad fija sin realocación"]
+        RB["RingBuffer f32 × 5<br/>Fixed-capacity, zero realloc"]
     end
 
     UI --> VM --> BR
     COL --> VM
-    VM -. opcional .-> SVC
+    VM -. optional .-> SVC
     BR --> REG --> PWR & LIN & RB
 ```
 
 ---
 
-## 🔧 Decisiones de ingeniería y retos reales resueltos
+## 🔧 Engineering Decisions & Real-World Challenges Solved
 
-| Reto real encontrado | Solución implementada |
+| Real-World Challenge | Solution Implemented |
 |---|---|
-| **Restricciones SELinux en Android 16** (`/proc/stat` y `/sys/class/thermal` bloqueados sin root) | Intento seguro a `/proc/stat` con fallback automático a carga ponderada por frecuencia desde `cpufreq` + APIs térmicas oficiales (`PowerManager`), etiquetando honestamente la fuente en la UI. |
-| **Inconsistencias OEM en `BatteryManager`** (ej. Xiaomi reporta `Charge counter` en mAh en lugar de µAh y varía el signo de corriente) | Detección y latching automático de escala (**µA ↔ mA**, **µAh ↔ mAh**) y calibración automática de polaridad (`AUTO / INVERT / NORMAL`). |
-| **Alineación de páginas de 16 KB (Android 15/16)** | Enlace NDK con `-Wl,-z,max-page-size=16384`; los 4 segmentos `PT_LOAD` quedan verificados en `Alignment: 16384`. |
-| **Seguridad en la frontera JNI** | **`#![deny(unsafe_code)]`** en la raíz del crate y **`#[forbid(unsafe_code)]`** en los 4 módulos de lógica pura (`engine`, `linux_telemetry`, `power`, `ring_buffer`). Registro de handles por ID (`OnceLock<Mutex<HashMap<i64, Arc<Mutex<VoltEngine>>>>>`) con `catch_unwind` y acotado de capacidad (`1..=3600`): **0 bloques `unsafe` y 0 punteros crudos**. |
-| **APK liviano sin bloat** | Sin `material-icons-extended` (25 `ImageVector` propios), sin Room, Retrofit ni librerías de gráficas (todo en `Canvas` puro), R8 + `shrinkResources`, LTO + `opt-level = "z"` + `strip` en Rust → **~1.3 MB release**. |
+| **Android 16 SELinux restrictions** (`/proc/stat` and `/sys/class/thermal` blocked without root) | Attempts `/proc/stat` first and transparently falls back to frequency-weighted load from `cpufreq` plus official `PowerManager` thermal APIs, honestly labeling the active source in the UI. |
+| **OEM inconsistencies in `BatteryManager`** (e.g. Xiaomi reporting `Charge counter` in mAh instead of µAh and varying current polarity) | Automatic unit detection with latching (**µA ↔ mA**, **µAh ↔ mAh**) and automatic polarity calibration (`AUTO / INVERT / NORMAL`). |
+| **16 KB page-size alignment (Android 15/16)** | Linked via NDK with `-Wl,-z,max-page-size=16384`; all 4 `PT_LOAD` segments are verified at `Alignment: 16384`. |
+| **Safety across the JNI boundary** | **`#![deny(unsafe_code)]`** at crate root and **`#[forbid(unsafe_code)]`** on all 4 core logic modules (`engine`, `linux_telemetry`, `power`, `ring_buffer`). Uses an ID-keyed handle registry (`OnceLock<Mutex<HashMap<i64, Arc<Mutex<VoltEngine>>>>>`) with `catch_unwind` and clamped capacity (`1..=3600`): **0 `unsafe` blocks and 0 raw pointers**. |
+| **Tiny APK without bloat** | Zero `material-icons-extended` (25 custom `ImageVector`s), zero Room/Retrofit/charting libraries (pure Compose `Canvas`), R8 + `shrinkResources`, LTO + `opt-level = "z"` + `strip` in Rust → **~1.3 MB release**. |
 
 ---
 
-## 🔒 Seguridad y privacidad por diseño
+## 🔒 Security & Privacy by Design
 
-- **Sin permiso `INTERNET`:** la app es 100% offline y no puede abrir conexiones ni enviar telemetría externa.
-- **Sin ubicación, cámara, almacenamiento externo ni root.**
-- **Sin analítica, publicidad ni SDKs de terceros.**
-- **`android:allowBackup="false"`**, servicio opcional `exported="false"`, `PendingIntent` con `FLAG_IMMUTABLE` y `BroadcastReceiver` con `RECEIVER_NOT_EXPORTED`.
-- **Muestreo pausado en segundo plano:** el bucle de lectura se detiene automáticamente en `ON_STOP` (salvo que el usuario active la notificación opcional de carga).
-- **Configuración de firma limpia:** `release` solo firma con `keystore.properties` (no versionado) o con `-PuseDebugSigning=true` explícito para pruebas locales por ADB.
+- **No `INTERNET` permission:** strictly 100% offline — the app cannot open network sockets or send data off-device.
+- **No location, camera, external storage, or root access required.**
+- **Zero analytics, ads, or third-party tracking SDKs.**
+- **`android:allowBackup="false"`**, optional service `exported="false"`, `PendingIntent` with `FLAG_IMMUTABLE`, and `BroadcastReceiver` with `RECEIVER_NOT_EXPORTED`.
+- **Background-paused sampling:** polling automatically stops on `ON_STOP` unless the optional charging notification is enabled.
+- **Clean signing setup:** release builds only sign via gitignored `keystore.properties` or an explicit `-PuseDebugSigning=true` flag for local ADB testing.
 
 ---
 
-## 🛠️ Compilación reproducible
+## ⚙️ CI/CD & Automated Verification
 
-### Requisitos
+VoltPulse ships full **GitHub Actions** pipelines and weekly **Dependabot** maintenance:
+
+- **CI ([`ci.yml`](.github/workflows/ci.yml))** — runs on every `push` and `pull_request` to `main`:
+  - **`rust-core` job:** `cargo fmt --check`, `cargo clippy --all-targets -D warnings`, `cargo test --locked`, **0 `unsafe` blocks / `unsafe fn` audit**, ARM64 cross-compile via `scripts/build-rust.sh`, **16 KB ELF `PT_LOAD` alignment verification**, **8/8 JNI symbol contract check**, and binary size budget (`< 512 KB`).
+  - **`android-app` job:** JVM unit tests, `lintVitalRelease`, R8-minified release build, uncompressed `.so` check (`Stored` for 16 KB alignment), APK size budget (`< 3 MB`), **offline privacy gate** (`aapt2 dump permissions` blocking `INTERNET` and location permissions), and a Markdown verification table in `$GITHUB_STEP_SUMMARY`.
+- **Automated Release ([`release.yml`](.github/workflows/release.yml))** — triggered by `v*.*.*` tags or `workflow_dispatch`:
+  - Re-runs every quality and security gate, signs with encrypted **GitHub Secrets** (always cleaning up temporary signing files in `if: always()`), verifies signatures with `apksigner`, generates `SHA256SUMS.txt`, attaches a **SLSA Build Provenance Attestation** (`actions/attest-build-provenance@v2`), and publishes the GitHub Release.
+- **Dependabot ([`dependabot.yml`](.github/dependabot.yml))** — weekly dependency updates for `cargo`, `gradle`, and `github-actions`.
+
+---
+
+## 🛠️ Reproducible Build
+
+### Prerequisites
 - **Rust** (`rustup target add aarch64-linux-android`)
-- **Android SDK** (API 35) + **Android NDK** (probado con NDK 28.2)
-- **JDK 21** y **Gradle 8.14+** (el repo no incluye Gradle Wrapper)
+- **Android SDK** (API 35) + **Android NDK** (tested with NDK 28.2)
+- **JDK 21** and **Gradle 8.14+** (no Gradle Wrapper committed)
 
-### 1. Compilar el motor nativo en Rust
-El script autodetecta el NDK desde `ANDROID_NDK_HOME`, `ANDROID_NDK_ROOT`, `ANDROID_HOME`, `ANDROID_SDK_ROOT` o `%LOCALAPPDATA%\Android\Sdk\ndk`:
+### 1. Build the Rust native core
+Build scripts auto-detect the NDK from `ANDROID_NDK_HOME`, `ANDROID_NDK_ROOT`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, or `%LOCALAPPDATA%\Android\Sdk\ndk`:
 
 ```powershell
-# Pruebas unitarias del motor Rust (18 tests)
+# Windows (PowerShell)
 cd rust-core
-cargo test
-
-# Compilar libvoltpulse_core.so (aarch64, release, 16KB aligned) y copiar a jniLibs
+cargo test --locked
 cd ..
 powershell -ExecutionPolicy Bypass -File scripts/build-rust.ps1
 ```
 
-### 2. Ejecutar tests JVM y compilar APK release
+```bash
+# Linux / macOS (Bash)
+(cd rust-core && cargo test --locked)
+bash scripts/build-rust.sh
+```
+
+### 2. Run JVM tests and build the release APK
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 gradle testDebugUnitTest assembleRelease -PuseDebugSigning=true
 ```
 
-> Para una firma de producción propia, crea `keystore.properties` en la raíz (ignorado por `.gitignore`) con `storeFile`, `storePassword`, `keyAlias` y `keyPassword`, y ejecuta `gradle assembleRelease` sin `-PuseDebugSigning=true`.
+> To sign with your own production key, create `keystore.properties` at the repo root (gitignored) with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`, then run `gradle assembleRelease` without `-PuseDebugSigning=true`.
 
 ---
 
-## 📂 Estructura del proyecto
+## 📂 Project Structure
 
 ```text
 VoltPulse/
-├── rust-core/                 # Motor nativo Rust (voltpulse_core, 0 bloques unsafe)
+├── .github/
+│   ├── workflows/ci.yml       # Rust, ELF 16KB, JNI, R8 & privacy gates
+│   ├── workflows/release.yml  # Signed build, apksigner, SLSA & GitHub Release
+│   └── dependabot.yml         # Weekly updates (cargo, gradle, actions)
+├── rust-core/                 # Native Rust engine (voltpulse_core, 0 unsafe blocks)
 │   ├── .cargo/config.toml.example
 │   ├── Cargo.toml
 │   └── src/
-│       ├── lib.rs             # Registro seguro de handles + 8 exports JNI
-│       ├── engine.rs          # Orquestador + snapshot de 32 índices
-│       ├── linux_telemetry.rs # Parsers /proc/meminfo, /proc/uptime, cpufreq
-│       ├── power.rs           # Normalización OEM, EMA, ETA CC-CV y sesión
-│       └── ring_buffer.rs     # Buffer circular f32 de capacidad fija
+│       ├── lib.rs             # Safe handle registry + 8 JNI exports
+│       ├── engine.rs          # Orchestrator + 32-index snapshot
+│       ├── linux_telemetry.rs # /proc/meminfo, /proc/uptime & cpufreq parsers
+│       ├── power.rs           # OEM normalization, EMA, CC-CV ETA & session tracker
+│       └── ring_buffer.rs     # Fixed-capacity f32 ring buffer
 ├── app/src/main/java/com/voltpulse/app/
-│   ├── model/                 # Contratos de telemetría y personalización
-│   ├── nativebridge/          # Bridge JNI R8-safe con fallback Kotlin
-│   ├── data/                  # Colectores Android, SharedPreferences y repositorio
-│   ├── service/               # Notificación silenciosa opcional de carga
-│   ├── viewmodel/             # Estado reactivo StateFlow
-│   └── ui/                    # Tema (8 presets), íconos propios, Canvas y 4 pantallas
-├── scripts/build-rust.ps1     # Build portable ARM64 (16 KB aligned)
-└── docs/screenshots/          # Capturas recortadas del dispositivo real
+│   ├── model/                 # Telemetry & customization contracts
+│   ├── nativebridge/          # R8-safe JNI bridge with Kotlin fallback
+│   ├── data/                  # Android collectors, SharedPreferences & repository
+│   ├── service/               # Optional silent charging notification service
+│   ├── viewmodel/             # Reactive StateFlow state holder
+│   └── ui/                    # Theme studio (8 presets), custom icons, Canvas & 4 screens
+├── scripts/
+│   ├── build-rust.ps1         # Portable Windows ARM64 build (16 KB aligned)
+│   └── build-rust.sh          # Portable Linux/macOS/CI ARM64 build (16 KB aligned)
+└── docs/screenshots/          # Cropped real-device screenshots
 ```
 
 ---
 
-## 📄 Licencia
+## 📄 License
 
-Distribuido bajo licencia **MIT** — ver [LICENSE](LICENSE).
+Distributed under the **MIT** License — see [LICENSE](LICENSE).
 
-Desarrollado por **[@S-mazo](https://github.com/S-mazo)**.
+Built by **[@S-mazo](https://github.com/S-mazo)**.

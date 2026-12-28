@@ -32,12 +32,7 @@ impl VoltEngine {
         }
     }
 
-    pub fn configure(
-        &mut self,
-        design_capacity_mah: f64,
-        eta_target_pct: i32,
-        polarity_mode: i32,
-    ) {
+    pub fn configure(&mut self, design_capacity_mah: f64, eta_target_pct: i32, polarity_mode: i32) {
         self.power
             .configure(design_capacity_mah, eta_target_pct, polarity_mode);
     }
@@ -77,8 +72,14 @@ impl VoltEngine {
             max_charger_uv,
         );
 
-        let (cpu_usage_pct, cpu_core_count, cpu_avg_freq_mhz, cpu_max_freq_mhz, cpu_source_code, _cores) =
-            self.linux.sample_cpu();
+        let (
+            cpu_usage_pct,
+            cpu_core_count,
+            cpu_avg_freq_mhz,
+            cpu_max_freq_mhz,
+            cpu_source_code,
+            _cores,
+        ) = self.linux.sample_cpu();
         let mem = read_meminfo();
         let uptime_seconds = read_uptime_seconds();
         let ram_pct = if mem.total_mb > 0.0 {
@@ -97,38 +98,38 @@ impl VoltEngine {
         let (temp_min, temp_max) = self.temp_c_history.min_max();
 
         [
-            p.watts_instant,              // [0]
-            p.watts_smoothed,             // [1]
-            p.current_ma_instant,         // [2]
-            p.current_ma_smoothed,        // [3]
-            p.voltage_v,                  // [4]
-            p.temperature_c,              // [5]
-            p.eta_seconds,                // [6]
-            p.charge_tier_code as f64,    // [7]
-            p.estimated_capacity_mah,     // [8]
-            p.health_pct,                 // [9]
-            p.peak_watts,                 // [10]
-            p.avg_watts,                  // [11]
-            p.max_temp_c,                 // [12]
-            p.mah_delta,                  // [13]
-            p.session_duration_sec,       // [14]
-            cpu_usage_pct,                // [15]
-            cpu_core_count as f64,        // [16]
-            cpu_avg_freq_mhz as f64,      // [17]
-            cpu_max_freq_mhz as f64,      // [18]
-            cpu_source_code as f64,       // [19]
-            mem.total_mb,                 // [20]
-            mem.used_mb,                  // [21]
-            mem.available_mb,             // [22]
-            mem.cached_mb,                // [23]
-            mem.zram_total_mb,            // [24]
-            mem.zram_used_mb,             // [25]
-            uptime_seconds,               // [26]
-            watts_min as f64,             // [27]
-            watts_max as f64,             // [28]
-            temp_min as f64,              // [29]
-            temp_max as f64,              // [30]
-            p.max_charger_watts,          // [31]
+            p.watts_instant,           // [0]
+            p.watts_smoothed,          // [1]
+            p.current_ma_instant,      // [2]
+            p.current_ma_smoothed,     // [3]
+            p.voltage_v,               // [4]
+            p.temperature_c,           // [5]
+            p.eta_seconds,             // [6]
+            p.charge_tier_code as f64, // [7]
+            p.estimated_capacity_mah,  // [8]
+            p.health_pct,              // [9]
+            p.peak_watts,              // [10]
+            p.avg_watts,               // [11]
+            p.max_temp_c,              // [12]
+            p.mah_delta,               // [13]
+            p.session_duration_sec,    // [14]
+            cpu_usage_pct,             // [15]
+            cpu_core_count as f64,     // [16]
+            cpu_avg_freq_mhz as f64,   // [17]
+            cpu_max_freq_mhz as f64,   // [18]
+            cpu_source_code as f64,    // [19]
+            mem.total_mb,              // [20]
+            mem.used_mb,               // [21]
+            mem.available_mb,          // [22]
+            mem.cached_mb,             // [23]
+            mem.zram_total_mb,         // [24]
+            mem.zram_used_mb,          // [25]
+            uptime_seconds,            // [26]
+            watts_min as f64,          // [27]
+            watts_max as f64,          // [28]
+            temp_min as f64,           // [29]
+            temp_max as f64,           // [30]
+            p.max_charger_watts,       // [31]
         ]
     }
 
