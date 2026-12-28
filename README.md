@@ -8,10 +8,22 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21_+_Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-8.0_to_16_(16KB_aligned)-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![APK Size](https://img.shields.io/badge/APK_Release-~1.3_MB-10B981?style=flat-square)
+[![Download Release](https://img.shields.io/badge/Descargar-v1.0.0_APK-2563EB?style=flat-square&logo=android&logoColor=white)](https://github.com/S-mazo/VoltPulse/releases/latest)
 ![Offline](https://img.shields.io/badge/Privacy-100%25_Offline-0EA5E9?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)
 
 </div>
+
+---
+
+## ⬇️ Descargar
+
+Obtén la última versión firmada directamente desde **[GitHub Releases](https://github.com/S-mazo/VoltPulse/releases/latest)**:
+
+- **Archivo:** `VoltPulse-v1.0.0-arm64-v8a.apk` (`~1.3 MB`)
+- **Compatibilidad:** Android **8.0 – 16** (API 26–36), arquitectura **`arm64-v8a`** (alineado a 16 KB)
+- **Integridad:** verifica la descarga con el archivo `SHA256SUMS.txt` adjunto en la release.
+- **Instalación:** abre el APK en tu teléfono y habilita *"Instalar apps desconocidas"* para tu navegador o gestor de archivos.
 
 ---
 
