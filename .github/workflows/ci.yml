@@ -120,7 +120,7 @@ jobs:
           echo "pt_load_count=${PT_LOAD_COUNT}" >> "${GITHUB_OUTPUT}"
 
       - name: Upload libvoltpulse_core.so artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rust-jni-arm64-v8a
           path: app/src/main/jniLibs/arm64-v8a/libvoltpulse_core.so
@@ -218,7 +218,7 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Upload unsigned release APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: voltpulse-unsigned-release-apk
           path: app/build/outputs/apk/release/app-release-unsigned.apk
